@@ -1,0 +1,7 @@
+variables:
+  BUILD_DEPS: libamxc libamxp libamxb
+  BUILD_TARGET: libgmap-client
+  PC_GPLUSPLUS: "off"
+
+include:
+  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/master/ambiorix-default-pipeline.yml'

@@ -1,0 +1,11 @@
+Source: libgmap-client
+Section: devel
+Priority: optional
+Maintainer: peter.deherdt <peter.deherdt@softathome.com>
+
+Package: libgmap-client
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: libgmap-client - gmap client API
+ gMap Client API
+ 

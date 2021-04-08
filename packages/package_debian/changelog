@@ -1,0 +1,91 @@
+libgmap-client (0.1.5) unstable; urgency=medium
+
+
+  * Add README 
+
+ -- Matthias FRANCK <matthias.franck_ext@softathome.com>  Thu, 08 Apr 2021 12:12:39 +0000
+
+libgmap-client (0.1.4) unstable; urgency=medium
+
+  * Fixes bindings for Devices.Config
+
+ -- Jeroen ZEELMAEKERS <jeroen.zeelmaekers_ext@softathome.com>  Thu, 25 Mar 2021 08:35:29 +0100
+
+libgmap-client (0.1.3) unstable; urgency=medium
+
+  * device set now passes parameters correctly
+  * Fix null return value when calling device get
+  * device get now has correct signature in the wrapper
+  * extend gmap_devices_createDevice with values argument
+
+ -- Jeroen ZEELMAEKERS <jeroen.zeelmaekers_ext@softathome.com>  Wed, 10 Mar 2021 12:48:55 +0100
+
+libgmap-client (0.1.2) unstable; urgency=medium
+
+  * Added device wrapper functions
+  * Added devices link wrapper functions
+  * traverse enum conversion is now part of the librarie
+
+ -- Jeroen ZEELMAEKERS <jeroen.zeelmaekers_ext@softathome.com>  Fri, 19 Feb 2021 13:55:28 +0100
+
+libgmap-client (0.1.1) unstable; urgency=medium
+
+  * Added support for invalid prefix names
+
+ -- Jeroen ZEELMAEKERS <jeroen.zeelmaekers_ext@softathome.com>  Mon, 14 Dec 2020 08:58:02 +0100
+
+libgmap-client (0.1.0) unstable; urgency=medium
+
+
+  * Added devices block/unblock/isBlocked + coverage.
+  * Added device setActive + coverage.
+  * Removed unneeded parameter.
+
+ -- Vincent VAN GESTEL <vincent.vangestel_ext@softathome.com>  Thu, 10 Dec 2020 09:47:49 +0100
+
+libgmap-client (0.0.5) unstable; urgency=medium
+
+  * Added device setName + coverage.
+  * Added device setType + coverage.
+  * Added event macro's.
+
+ -- Joris VERHAEGEN <joris.verhaegen_ext@softathome.com>  Fri, 21 Aug 2020 15:51:50 +0000
+
+libgmap-client (0.0.4) unstable; urgency=medium
+
+  * Moved gmap_traverse_mode_t to server application.
+  * Added status code.
+
+ -- Joris VERHAEGEN <joris.verhaegen_ext@softathome.com>  Fri, 14 Aug 2020 12:38:35 +0000
+
+libgmap-client (0.0.3) unstable; urgency=medium
+
+  * Added tests for devices flags.
+  * Added test for devices find + rename.
+  * Added status codes.
+  * Added gmap_devices_flags_from_cstring().
+
+ -- Joris VERHAEGEN <joris.verhaegen_ext@softathome.com>  Thu, 30 Jul 2020 15:27:01 +0000
+
+libgmap-client (0.0.2) unstable; urgency=medium
+
+  * Added tests.
+  * Config.create, save, load, get, set.
+  * Added more status codes.
+  * Added uncrustify pre commit hook.
+
+ -- Joris Verhaegen <joris.verhaegen_ext@softathome.com>  Fri, 24 Jul 2020 09:31:20 +0000
+
+libgmap-client (0.0.1) unstable; urgency=medium
+
+  * Added status codes.
+  * Increase test coverage.
+  * Removes hardcoded version number
+
+ -- Joris VERHAEGEN <joris.verhaegen_ext@softathome.com>  Tue, 14 Jul 2020 11:22:58 +0000
+
+libgmap-client (0.0.0) unstable; urgency=medium
+
+  * Initial release of libgmap
+
+ -- DE HERDT Peter <peter.deherdt@softathome.com>  Fri, 26 Jun 2020 16:50:00 +0100

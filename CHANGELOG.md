@@ -1,0 +1,106 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+
+## Release 0.1.5 - 2021-04-08(12:12:39 +0000)
+
+### Changes
+
+
+- Add README 
+
+## Release 0.1.4 - 2021-03-25(08:35:19 +0100)
+
+### Fixes
+
+- Fixes binding for Devices.Config
+
+## Release 0.1.3 - 2021-03-10(12:48:39 +0100)
+
+### Fixes
+
+- device set now passes parameters correctly
+- Fix null return value when calling device get
+- device get now has correct signature in the wrapper
+- extend gmap\_devices\_createDevice with values argument
+
+## Release 0.1.2 - 2021-02-19(13:49:24 +0100)
+
+### New
+
+- Added wrapper functions for device calls
+- Added wrapper functions for devies link calls
+- Traverse mode string/enum conversion is now part of the lib 
+
+## Release 0.1.1 - 2020-12-14(08:56:40 +0100)
+
+## Changes
+
+- Added support for invalid prefix names
+
+## Release 0.1.0 - 2020-12-10(09:44:30 +0100)
+
+### New
+
+- Added devices block/unblock/isBlocked + coverage.
+- Added device setActive + coverage.
+
+### Changes
+
+
+- Removed unneeded parameter.
+
+## Release 0.0.5 - 2020-08-21(15:50:29 +0000)
+
+### New
+
+- Added device setName + coverage.
+- Added device setType + coverage.
+- Added event macro's.
+
+## Release 0.0.4 - 2020-08-14(12:37:20 +0000)
+
+### Changes
+
+- Moved gmap_traverse_mode_t to server application.
+- Added status code.
+
+## Release 0.0.3 - 2020-07-30(15:25:38 +0000)
+
+### New
+
+- Added tests for devices flags.
+- Added test for devices find + rename.
+- Added status codes.
+
+## Release 0.0.2 - 2020-07-24(09:25:43 +0000)
+
+### New
+
+- Added tests.
+- Config.create, save, load, get, set.
+- Added more status codes.
+- Added uncrustify pre commit hook.
+
+## Release 0.0.1 - 2020-07-14(10:27:55 +0000)
+
+### Fixes
+
+- Removes hardcoded version number
+
+### Changes
+
+- Added more status codes.
+- Increase test coverage.
+
+## Release 0.0.0 - 2020-06-24(14:20:00 +0000)
+
+### New
+
+- Initial release
