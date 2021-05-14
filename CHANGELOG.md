@@ -8,11 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.6 - 2021-05-14(07:37:16 +0000)
+
+### Changes
+
+- Add FAKEROOT variable to packages makefile
+
 ## Release 0.1.5 - 2021-04-08(12:12:39 +0000)
 
 ### Changes
 
-
+- move copybara to baf 
 - Add README 
 
 ## Release 0.1.4 - 2021-03-25(08:35:19 +0100)
@@ -53,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
-
+- Migrate to SoFa Pipelines and BAF
 - Removed unneeded parameter.
 
 ## Release 0.0.5 - 2020-08-21(15:50:29 +0000)

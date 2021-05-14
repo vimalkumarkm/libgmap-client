@@ -1,6 +1,12 @@
+libgmap-client (0.1.6) unstable; urgency=medium
+
+  * Add FAKEROOT variable to packages makefile
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 14 May 2021 07:37:17 +0000
+
 libgmap-client (0.1.5) unstable; urgency=medium
 
-
+  * move copybara to baf 
   * Add README 
 
  -- Matthias FRANCK <matthias.franck_ext@softathome.com>  Thu, 08 Apr 2021 12:12:39 +0000
@@ -36,7 +42,7 @@ libgmap-client (0.1.1) unstable; urgency=medium
 
 libgmap-client (0.1.0) unstable; urgency=medium
 
-
+  * Migrate to SoFa Pipelines and BAF
   * Added devices block/unblock/isBlocked + coverage.
   * Added device setActive + coverage.
   * Removed unneeded parameter.
