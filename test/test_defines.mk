@@ -15,4 +15,4 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes \
 		  $(shell pkg-config --cflags cmocka) 
 LDFLAGS += -fprofile-arcs -ftest-coverage \
            -fkeep-inline-functions -fkeep-static-functions \
-		   $(shell pkg-config --libs cmocka) -lamxc -lamxp -lamxb
+		   $(shell pkg-config --libs cmocka) -lamxc -lamxp -lamxb -lsahtrace
