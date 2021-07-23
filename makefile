@@ -7,6 +7,7 @@ PKGDIR = ./output/$(MACHINE)/pkg/
 
 # helper functions - used in multiple targets
 define install_to
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -d -m 0755 $(1)/$(INCLUDEDIR)/gmap
 	$(INSTALL) -D -p -m 0644 include/gmap/*.h $(1)$(INCLUDEDIR)/gmap/
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).a $(1)$(LIBDIR)/$(COMPONENT).a

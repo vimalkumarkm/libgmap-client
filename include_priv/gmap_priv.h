@@ -88,7 +88,7 @@ extern "C"
 
 #define when_null(x, l, c) if(x == NULL) { c; goto l; }
 #define when_not_null(x, l, c) if(x != NULL) { c; goto l; }
-#define when_failed(x, l, c) if(x != 0) { c; goto l; }
+#define when_failed_status(x, l, c) if(x != 0) { c; goto l; }
 #define when_success(x, l, c) if(x == 0) { c; goto l; }
 #define when_true(x, l, c) if(x) { c; goto l; }
 #define when_false(x, l, c) if(!x) { c; goto l; }

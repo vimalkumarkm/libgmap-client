@@ -118,6 +118,7 @@ const char* gmap_traverse_string(gmap_traverse_mode_t mode);
 
 
 #include <gmap/gmap_device.h>
+#include <gmap/gmap_ipaddress.h>
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_config.h>
 

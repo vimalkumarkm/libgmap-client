@@ -24,16 +24,19 @@ OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wshadow \
           -Wwrite-strings -Wredundant-decls \
-          -Wpedantic -Wmissing-declarations -Wno-attributes \
+          -Wmissing-declarations -Wno-attributes \
+          -Wno-format-nonliteral \
           -fPIC -g3 $(addprefix -I ,$(INCDIRS))
 
+CFLAGS += -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
+
 ifeq ($(CC_NAME),g++)
-    CFLAGS += -std=c++2a
+    CFLAGS += -std=c++2a -Wno-missing-field-initializers -Wno-pointer-arith -fpermissive
 else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
+	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
 endif
 
-LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxc -lamxp -lamxb
+LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxc -lamxp -lamxb -lsahtrace
 
 # targets
 all: $(TARGET_SO) $(TARGET_A)
