@@ -1,5 +1,5 @@
 variables:
-  BUILD_DEPS: libamxc libamxp libamxb
+  BUILD_DEPS: libamxc libamxp libamxb sah-lib-sahtrace-dev
   BUILD_TARGET: libgmap-client
   PC_GPLUSPLUS: "off"
 
