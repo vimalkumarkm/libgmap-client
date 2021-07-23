@@ -8,6 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.0 - 2021-07-23(09:16:49 +0000)
+
+### New
+
+- [GMAP-CLIENT] add calls to add Ipaddresses
+
+### Fixes
+
+- [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+
+### Changes
+
+- add -lsahtrace flag in test_defines
+
+### Other
+
+- [CI] Add libsahtrace as build dependency
+
 ## Release v0.1.6 - 2021-05-14(07:37:16 +0000)
 
 ### Changes

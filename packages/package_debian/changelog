@@ -1,3 +1,12 @@
+libgmap-client (0.2.0) unstable; urgency=medium
+
+  * [GMAP-CLIENT] add calls to add Ipaddresses
+  * [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+  * add -lsahtrace flag in test_defines
+  * [CI] Add libsahtrace as build dependency
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 Jul 2021 09:16:50 +0000
+
 libgmap-client (0.1.6) unstable; urgency=medium
 
   * Add FAKEROOT variable to packages makefile
