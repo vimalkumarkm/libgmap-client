@@ -1,3 +1,9 @@
+libgmap-client (0.2.1) unstable; urgency=medium
+
+  * Circular dependency libgmap-client and gmap-server
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Aug 2021 13:28:36 +0000
+
 libgmap-client (0.2.0) unstable; urgency=medium
 
   * [GMAP-CLIENT] add calls to add Ipaddresses

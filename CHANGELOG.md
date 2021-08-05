@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.1 - 2021-08-05(13:28:36 +0000)
+
+### Fixes
+
+- Circular dependency libgmap-client and gmap-server
+
 ## Release v0.2.0 - 2021-07-23(09:16:49 +0000)
 
 ### New
