@@ -278,7 +278,7 @@ bool gmap_device_hasTag(const char* key, const char* tags, const char* expressio
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "tags", tags);
+    amxc_var_add_key(cstring_t, &args, "tag", tags);
     amxc_var_add_key(cstring_t, &args, "expression", expression);
     amxc_var_add_key(cstring_t, &args, "traverse", modestring);
 
