@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.2 - 2021-08-11(09:38:04 +0000)
+
+### Fixes
+
+- [GMAP-CLIENT] gmap_device_hasTag does not work
+
 ## Release v0.2.1 - 2021-08-05(13:28:36 +0000)
 
 ### Fixes
