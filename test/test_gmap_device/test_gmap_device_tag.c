@@ -85,7 +85,6 @@ void test_gmap_has_tag(UNUSED void** state) {
 
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_hasTag("myDevice", "tags", NULL, gmap_traverse_down));
-
 }
 
 

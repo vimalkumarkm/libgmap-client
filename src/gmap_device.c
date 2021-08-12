@@ -292,7 +292,7 @@ bool gmap_device_hasTag(const char* key, const char* tags, const char* expressio
     if(status != 0) {
         retval = false;
     } else {
-        retval = amxc_var_get_const_bool(&ret);
+        retval = amxc_var_get_const_bool(amxc_var_get_first(&ret));
     }
 
 
@@ -489,7 +489,7 @@ bool gmap_device_isAlternative(const char* master, const char* alternative) {
     if(status != 0) {
         retval = false;
     } else {
-        retval = amxc_var_get_const_bool(&ret);
+        retval = amxc_var_get_const_bool(amxc_var_get_first(&ret));
     }
 
 

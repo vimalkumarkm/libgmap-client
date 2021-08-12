@@ -92,7 +92,8 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
     check_expected(timeout);
 
     assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
-    amxc_var_set(bool, ret, true);
+    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
+    amxc_var_add(bool, ret, true);
 
     return (int) mock();
 }
