@@ -1,3 +1,9 @@
+libgmap-client (0.2.3) unstable; urgency=medium
+
+  * [GMAP_CLIENT] functions returns array while expecting a bool
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 16 Aug 2021 12:08:06 +0000
+
 libgmap-client (0.2.2) unstable; urgency=medium
 
   * [GMAP-CLIENT] gmap_device_hasTag does not work

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.3 - 2021-08-16(12:08:06 +0000)
+
+### Fixes
+
+- [GMAP_CLIENT] functions returns array while expecting a bool
+
 ## Release v0.2.2 - 2021-08-11(09:38:04 +0000)
 
 ### Fixes
