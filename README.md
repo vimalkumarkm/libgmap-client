@@ -65,9 +65,9 @@ You could install all tools needed for testing and developing on your local mach
 
 #### Prerequisites
 
-- [libamxc](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxc)
-- [libamxp](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxp)
-- [libamxb](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxb)
+- [libamxc](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxc)
+- [libamxp](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxp)
+- [libamxb](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb)
 
 #### Build gmap-server
 
