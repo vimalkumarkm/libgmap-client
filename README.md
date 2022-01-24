@@ -78,7 +78,7 @@ You could install all tools needed for testing and developing on your local mach
     ```bash
     mkdir -p ~/workspace/amx/gmap/libraries
     cd ~/workspace/amx/gmap/libraries
-    git clone git@gitlab.com:soft.at.home/gmap/libraries/libgmap-client.git
+    git clone git@gitlab.com:prpl-foundation/components/gmap/libraries/libgmap-client.git
     ```
 
 1. Install dependencies

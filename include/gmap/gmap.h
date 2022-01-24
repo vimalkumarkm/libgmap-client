@@ -121,6 +121,7 @@ const char* gmap_traverse_string(gmap_traverse_mode_t mode);
 #include <gmap/gmap_ipaddress.h>
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_config.h>
+#include <gmap/gmap_query.h>
 
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx);
 amxb_bus_ctx_t* gmap_get_bus_ctx(void);
