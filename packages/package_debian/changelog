@@ -1,3 +1,9 @@
+libgmap-client (0.3.0) unstable; urgency=medium
+
+  * Add query functionality
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 24 Jan 2022 19:02:40 +0000
+
 libgmap-client (0.2.3) unstable; urgency=medium
 
   * [GMAP_CLIENT] functions returns array while expecting a bool
