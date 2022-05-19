@@ -5,15 +5,6 @@ NOW = $(shell date +"%Y-%m-%d(%H:%M:%S %z)")
 # Extra destination directories
 PKGDIR = ./output/$(MACHINE)/pkg/
 
-# helper functions - used in multiple targets
-define install_to
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
-	$(INSTALL) -d -m 0755 $(1)/$(INCLUDEDIR)/gmap
-	$(INSTALL) -D -p -m 0644 include/gmap/*.h $(1)$(INCLUDEDIR)/gmap/
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).a $(1)$(LIBDIR)/$(COMPONENT).a
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so.$(VERSION) $(1)$(LIBDIR)/$(COMPONENT).so.$(VERSION)
-endef
-
 define create_changelog
 	@$(ECHO) "Update changelog"
 	mv CHANGELOG.md CHANGELOG.md.bak
@@ -36,12 +27,20 @@ clean:
 	$(MAKE) -C test clean
 
 install: all
-	$(call install_to,$(DEST))
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -d -m 0755 $(DEST)/$(INCLUDEDIR)/gmap
+	$(INSTALL) -D -p -m 0644 include/gmap/*.h $(DEST)$(INCLUDEDIR)/gmap/
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).a $(DEST)$(LIBDIR)/$(COMPONENT).a
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so.$(VERSION) $(DEST)$(LIBDIR)/$(COMPONENT).so.$(VERSION)
 	ln -sfr $(DEST)$(LIBDIR)/$(COMPONENT).so.$(VERSION) $(DEST)$(LIBDIR)/$(COMPONENT).so.$(VMAJOR)
 	ln -sfr $(DEST)$(LIBDIR)/$(COMPONENT).so.$(VERSION) $(DEST)$(LIBDIR)/$(COMPONENT).so
 
 package: all
-	$(call install_to,$(PKGDIR))
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -d -m 0755 $(PKGDIR)/$(INCLUDEDIR)/gmap
+	$(INSTALL) -D -p -m 0644 include/gmap/*.h $(PKGDIR)$(INCLUDEDIR)/gmap/
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).a $(PKGDIR)$(LIBDIR)/$(COMPONENT).a
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so.$(VERSION) $(PKGDIR)$(LIBDIR)/$(COMPONENT).so.$(VERSION)
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages
