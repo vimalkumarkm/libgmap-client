@@ -1,3 +1,9 @@
+libgmap-client (0.3.1) unstable; urgency=medium
+
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 19 May 2022 12:51:46 +0000
+
 libgmap-client (0.3.0) unstable; urgency=medium
 
   * Add query functionality

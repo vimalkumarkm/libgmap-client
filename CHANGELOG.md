@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.1 - 2022-05-19(12:51:45 +0000)
+
+### Other
+
+- [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
+
 ## Release v0.3.0 - 2022-01-24(19:02:40 +0000)
 
 ### New
