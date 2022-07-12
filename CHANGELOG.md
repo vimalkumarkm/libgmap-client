@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.2 - 2022-07-12(15:13:14 +0000)
+
+### Other
+
+- Fix `gmap_devices_unlink` doing nothing
+
 ## Release v0.3.1 - 2022-05-19(12:51:45 +0000)
 
 ### Other

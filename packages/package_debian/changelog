@@ -1,3 +1,9 @@
+libgmap-client (0.3.2) unstable; urgency=medium
+
+  * Fix `gmap_devices_unlink` doing nothing
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 12 Jul 2022 15:13:15 +0000
+
 libgmap-client (0.3.1) unstable; urgency=medium
 
   * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
