@@ -366,7 +366,7 @@ bool gmap_devices_unlink(const char* upper, const char* lower) {
 
     status = amxb_call(gmap_get_bus_ctx(),
                        "Devices",
-                       "unLink",
+                       "unlink",
                        &args,
                        &ret,
                        gmap_get_timeout());
