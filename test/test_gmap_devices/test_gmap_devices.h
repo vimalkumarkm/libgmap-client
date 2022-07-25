@@ -78,6 +78,22 @@
 
 #define UNUSED __attribute__((unused))
 
+/** opaque */
+typedef struct {
+    /** return value of the `amxb_call` C function */
+    int c_retval;
+    /** return value of the bus function (NULL if it's not a string) */
+    const char* bus_retval_string;
+
+    /** Name of parameter that is expected */
+    const char* expect_parameter1;
+    /** Argument value of `expect_parameter1` if it's a string */
+    const char* expect_argument1_string;
+} test_amxb_call_mockdata_t;
+
+extern test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_ok;
+extern test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_error;
+
 amxb_bus_ctx_t* test_gmap_get_bus_ctx(void);
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
@@ -92,6 +108,13 @@ int test_gmap_setup(void** state);
 void test_gmap_create_device(void** state);
 void test_gmap_destroy_device(void** state);
 
+void test_gmap_createDeviceOrGetKey__success(void** state);
+void test_gmap_createDeviceOrGetKey__failure(void** state);
+
+void test_gmap_findByMac__success(void** state);
+void test_gmap_findByMac__not_found(UNUSED void** state);
+void test_gmap_findByMac__failure(void** state);
+
 void test_gmap_find(void** state);
 
 void test_gmap_block(void** state);
@@ -104,6 +127,5 @@ void test_gmap_set_link(void** state);
 
 void test_gmap_devices_flags_from_cstring(void** state);
 void test_gmap_device_string_from_flags(void** state);
-
 
 #endif // __TEST_GMAP_DEVICES_H__

@@ -70,10 +70,10 @@ void test_gmap_block(UNUSED void** state) {
     expect_string_count(__wrap_amxb_call, method, "block", 2);
     expect_value_count(__wrap_amxb_call, timeout, 5, 2);
 
-    will_return(__wrap_amxb_call, 0);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_block("testKey"));
 
-    will_return(__wrap_amxb_call, 1);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
     assert_false(gmap_devices_block("testKey"));
 
     assert_false(gmap_devices_block(""));
@@ -86,10 +86,10 @@ void test_gmap_unblock(UNUSED void** state) {
     expect_string_count(__wrap_amxb_call, method, "unblock", 2);
     expect_value_count(__wrap_amxb_call, timeout, 5, 2);
 
-    will_return(__wrap_amxb_call, 0);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_unblock("testKey"));
 
-    will_return(__wrap_amxb_call, 1);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
     assert_false(gmap_devices_unblock("testKey"));
 
     assert_false(gmap_devices_unblock(""));
@@ -102,10 +102,10 @@ void test_gmap_is_blocked(UNUSED void** state) {
     expect_string_count(__wrap_amxb_call, method, "isBlocked", 2);
     expect_value_count(__wrap_amxb_call, timeout, 5, 2);
 
-    will_return(__wrap_amxb_call, 0);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_isBlocked("testKey"));
 
-    will_return(__wrap_amxb_call, 1);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
     assert_false(gmap_devices_isBlocked("testKey"));
 
     assert_false(gmap_devices_isBlocked(""));

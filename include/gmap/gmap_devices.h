@@ -84,10 +84,15 @@ bool gmap_devices_createDevice_ext(const char* key,
                                    const char* tags, bool persistent,
                                    const char* default_name, amxc_var_t* values);
 
+bool gmap_devices_createDeviceOrGetKey(char** tgt_out_key, bool* tgt_out_already_exists,
+                                       const char* mac, const char* discovery_source,
+                                       const char* tags, bool persistent, const char* default_name, amxc_var_t* values);
+
 bool gmap_devices_destroyDevice(const char* key);
 bool gmap_devices_find(const char* expression,
                        uint32_t flags,
                        amxc_var_t* ret);
+char* gmap_devices_findByMac(const char* mac);
 bool gmap_devices_block(const char* key);
 bool gmap_devices_unblock(const char* key);
 bool gmap_devices_isBlocked(const char* key);

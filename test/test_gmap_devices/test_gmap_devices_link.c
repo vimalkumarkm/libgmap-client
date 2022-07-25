@@ -70,7 +70,7 @@ void test_gmap_link(UNUSED void** state) {
     expect_string_count(__wrap_amxb_call, method, "link", 1);
     expect_value_count(__wrap_amxb_call, timeout, 5, 1);
 
-    will_return(__wrap_amxb_call, 0);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_link("testKey", "tetslower", "type"));
 
 }
@@ -81,7 +81,7 @@ void test_gmap_unlink(UNUSED void** state) {
     expect_string_count(__wrap_amxb_call, method, "unLlink", 1);
     expect_value_count(__wrap_amxb_call, timeout, 5, 1);
 
-    will_return(__wrap_amxb_call, 0);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_unlink("testKey", "tetslower"));
 }
 
@@ -91,6 +91,6 @@ void test_gmap_set_link(UNUSED void** state) {
     expect_string_count(__wrap_amxb_call, method, "setLink", 1);
     expect_value_count(__wrap_amxb_call, timeout, 5, 1);
 
-    will_return(__wrap_amxb_call, 0);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_link("testKey", "tetslower", "type"));
 }

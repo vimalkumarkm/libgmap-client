@@ -76,6 +76,8 @@
 
 #define UNUSED __attribute__((unused))
 
+test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_ok = {.c_retval = AMXB_STATUS_OK};
+test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_error = {.c_retval = AMXB_ERROR_INTERNAL};
 
 static amxb_bus_ctx_t dummy;
 
@@ -85,15 +87,33 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      amxc_var_t* args,
                      amxc_var_t* ret,
                      int timeout) {
+    test_amxb_call_mockdata_t* mockdata = (test_amxb_call_mockdata_t*) mock();
     check_expected_ptr(bus_ctx);
     check_expected_ptr(object);
     check_expected_ptr(method);
     check_expected(timeout);
 
     assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
-    amxc_var_set(bool, ret, true);
+    if(mockdata->bus_retval_string != NULL) {
+        amxc_var_set(cstring_t, ret, mockdata->bus_retval_string);
+    } else {
+        amxc_var_set(bool, ret, true);
+    }
 
-    return (int) mock();
+    if(mockdata->expect_parameter1 != NULL) {
+        amxc_var_t* actual_argument = GET_ARG(args, mockdata->expect_parameter1);
+        assert_non_null(actual_argument);
+        if(mockdata->expect_argument1_string != NULL) {
+            assert_int_equal(AMXC_VAR_ID_CSTRING, amxc_var_type_of(actual_argument));
+            assert_string_equal(amxc_var_constcast(cstring_t, actual_argument), mockdata->expect_argument1_string);
+        } else {
+            fail_msg("You'll have to extend this if you need other types");
+        }
+    } else {
+        assert_null(mockdata->expect_argument1_string);
+    }
+
+    return mockdata->c_retval;
 }
 
 int test_gmap_setup(UNUSED void** state) {

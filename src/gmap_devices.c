@@ -62,7 +62,12 @@
 
 #include <ctype.h>
 #include <string.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
+
+#define ME "gmapcld"
 
 bool gmap_devices_createDevice(const char* key,
                                const char* discovery_source,
@@ -113,6 +118,94 @@ exit:
     amxc_var_clean(&ret);
 
     return retval;
+}
+
+bool gmap_devices_createDeviceOrGetKey(char** tgt_out_key, bool* tgt_out_already_exists,
+                                       const char* mac, const char* discovery_source,
+                                       const char* tags, bool persistent, const char* default_name, amxc_var_t* values) {
+
+    int status = 0;
+    bool retval = false;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    when_str_empty_trace(mac, exit, ERROR, "'mac' missing");
+    when_str_empty_trace(tags, exit, ERROR, "'tags' missing");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "mac", mac);
+    amxc_var_add_key(cstring_t, &args, "discovery_source", discovery_source);
+    amxc_var_add_key(cstring_t, &args, "tags", tags);
+    amxc_var_add_key(bool, &args, "persistent", persistent);
+    amxc_var_add_key(cstring_t, &args, "default_name", default_name);
+    if(values != NULL) {
+        amxc_var_set_key(&args, "values", values, AMXC_VAR_FLAG_COPY);
+    }
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       "Devices",
+                       "createDeviceOrGetKey",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+
+    if((status == AMXB_STATUS_OK) && amxc_var_dyncast(bool, &ret)) {
+        const char* output_key = GET_CHAR(&args, "key");
+        if((tgt_out_key != NULL) && (output_key != NULL)) {
+            *tgt_out_key = strdup(output_key);
+        }
+        if(tgt_out_already_exists != NULL) {
+            *tgt_out_already_exists = GET_BOOL(&args, "already_exists");
+        }
+        retval = true;
+    }
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+
+    return retval;
+}
+
+char* gmap_devices_findByMac(const char* mac) {
+    const char* const_key = NULL;
+    char* key = NULL;
+    int status = 0;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    when_str_empty_trace(mac, exit, ERROR, "NULL");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "mac", mac);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       "Devices",
+                       "findByMac",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+    when_failed_trace(status, exit, ERROR, "Error calling 'findByMac': %i", status);
+
+    const_key = amxc_var_constcast(cstring_t, &ret);
+    if((const_key == NULL) || (const_key[0] == '\0')) {
+        // unclear if all busses will support nullable/optional return type,
+        // so also unify empty string to NULL.
+        key = NULL;
+    } else {
+        key = strdup(const_key);
+    }
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    return key;
 }
 
 bool gmap_devices_destroyDevice(const char* key) {

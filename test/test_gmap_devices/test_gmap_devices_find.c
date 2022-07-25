@@ -72,10 +72,10 @@ void test_gmap_find(UNUSED void** state) {
     expect_string_count(__wrap_amxb_call, method, "find", 2);
     expect_value_count(__wrap_amxb_call, timeout, 5, 2);
 
-    will_return(__wrap_amxb_call, 0);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_find("TEST", 0, device_list));
 
-    will_return(__wrap_amxb_call, 1);
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
     assert_false(gmap_devices_find("TEST", 0, device_list));
 
     assert_false(gmap_devices_find(NULL, 0, device_list));
