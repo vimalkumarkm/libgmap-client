@@ -115,30 +115,6 @@ void test_gmap_findByMac__not_found(UNUSED void** state) {
     assert_null(key);
 }
 
-void test_gmap_findByMac__not_found(UNUSED void** state) {
-    test_amxb_call_mockdata_t mock_data = {0};
-    char* key = NULL;
-
-    // GIVEN gmap-client
-
-    // EXPECT bus call to happen with correct parameters, reporting key was not found
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
-    expect_string(__wrap_amxb_call, object, "Devices");
-    expect_string(__wrap_amxb_call, method, "findByMac");
-    expect_value(__wrap_amxb_call, timeout, 5);
-    mock_data = (test_amxb_call_mockdata_t) {
-        .c_retval = AMXB_STATUS_OK,
-        .bus_retval_string = "",
-    };
-    will_return(__wrap_amxb_call, &mock_data);
-
-    // WHEN calling gmap_devices_findByMac
-    key = gmap_devices_findByMac("11:aB:33:44:55:66");
-
-    // THEN gmap-client returns it's not found
-    assert_null(key);
-}
-
 void test_gmap_findByMac__failure(UNUSED void** state) {
     char* key = NULL;
 
