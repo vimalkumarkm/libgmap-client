@@ -68,6 +68,7 @@
 #include <amxp/amxp_slot.h>
 #include <amxd/amxd_dm.h>
 #include <amxb/amxb.h>
+#include <debug/sahtrace.h>
 
 #include <gmap/gmap.h>
 #include <gmap/gmap_devices.h>
@@ -94,10 +95,18 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
     check_expected(timeout);
 
     assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
+    amxc_var_init(ret);
+    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
     if(mockdata->bus_retval_string != NULL) {
-        amxc_var_set(cstring_t, ret, mockdata->bus_retval_string);
+        amxc_var_add(cstring_t, ret, mockdata->bus_retval_string);
     } else {
-        amxc_var_set(bool, ret, true);
+        amxc_var_add(bool, ret, true);
+    }
+
+    if(mockdata->out_params != NULL) {
+        const amxc_htable_t* out_params_htable = amxc_var_constcast(amxc_htable_t, mockdata->out_params);
+        assert_non_null(out_params_htable);
+        amxc_var_add(amxc_htable_t, ret, out_params_htable);
     }
 
     if(mockdata->expect_parameter1 != NULL) {
@@ -117,6 +126,10 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
 }
 
 int test_gmap_setup(UNUSED void** state) {
+    sahTraceOpen("test", TRACE_TYPE_STDERR);
+    sahTraceSetLevel(TRACE_LEVEL_ERROR);
+    sahTraceSetTimeFormat(TRACE_TIME_APP_SECONDS);
+
     gmap_client_init(&dummy);
 
     return 0;

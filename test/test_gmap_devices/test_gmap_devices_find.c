@@ -74,9 +74,11 @@ void test_gmap_find(UNUSED void** state) {
 
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_find("TEST", 0, device_list));
+    amxc_var_clean(device_list);
 
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
     assert_false(gmap_devices_find("TEST", 0, device_list));
+    amxc_var_clean(device_list);
 
     assert_false(gmap_devices_find(NULL, 0, device_list));
     assert_false(gmap_devices_find("TEST", 0, NULL));

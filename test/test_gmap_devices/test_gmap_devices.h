@@ -89,6 +89,8 @@ typedef struct {
     const char* expect_parameter1;
     /** Argument value of `expect_parameter1` if it's a string */
     const char* expect_argument1_string;
+
+    const amxc_var_t* out_params;
 } test_amxb_call_mockdata_t;
 
 extern test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_ok;

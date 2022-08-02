@@ -107,6 +107,7 @@ void test_gmap_createDeviceOrGetKey__success(UNUSED void** state) {
     amxc_var_init(&device_params);
     test_amxb_call_mockdata_t mock_data = {0};
     char* key = NULL;
+    amxc_var_t out_params;
 
     // GIVEN gmap-client
 
@@ -115,10 +116,15 @@ void test_gmap_createDeviceOrGetKey__success(UNUSED void** state) {
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
     expect_value(__wrap_amxb_call, timeout, 5);
+    amxc_var_init(&out_params);
+    amxc_var_set_type(&out_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &out_params, "key", "mykey");
+    amxc_var_add_key(bool, &out_params, "already_exists", true);
     mock_data = (test_amxb_call_mockdata_t) {
         .c_retval = AMXB_STATUS_OK,
         .expect_parameter1 = "mac",
-        .expect_argument1_string = "11:22:33:44:55:66"
+        .expect_argument1_string = "11:22:33:44:55:66",
+        .out_params = &out_params,
     };
     will_return(__wrap_amxb_call, &mock_data);
 
@@ -130,8 +136,13 @@ void test_gmap_createDeviceOrGetKey__success(UNUSED void** state) {
 
     // THEN gmap-client claims it was successful
     assert_true(ok);
+    // THEN the output arguments are passed
+    assert_string_equal(key, "mykey");
+    assert_true(&exists);
 
     amxc_var_clean(&device_params);
+    amxc_var_clean(&out_params);
+    free(key);
 }
 
 void test_gmap_createDeviceOrGetKey__failure(UNUSED void** state) {

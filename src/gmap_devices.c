@@ -128,6 +128,10 @@ bool gmap_devices_createDeviceOrGetKey(char** tgt_out_key, bool* tgt_out_already
     bool retval = false;
     amxc_var_t args;
     amxc_var_t ret;
+    bool call_retval = false;
+    const amxc_var_t* call_out_args;
+    const char* call_out_arg_key = NULL;
+    bool call_out_arg_already_exist = false;
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
@@ -152,16 +156,22 @@ bool gmap_devices_createDeviceOrGetKey(char** tgt_out_key, bool* tgt_out_already
                        &ret,
                        gmap_get_timeout());
 
-    if((status == AMXB_STATUS_OK) && amxc_var_dyncast(bool, &ret)) {
-        const char* output_key = GET_CHAR(&args, "key");
-        if((tgt_out_key != NULL) && (output_key != NULL)) {
-            *tgt_out_key = strdup(output_key);
-        }
-        if(tgt_out_already_exists != NULL) {
-            *tgt_out_already_exists = GET_BOOL(&args, "already_exists");
-        }
-        retval = true;
+    when_failed_trace(status, exit, ERROR, "Error %i when calling createDeviceOrGetKey", status);
+    call_retval = amxc_var_dyncast(bool, amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_DEFAULT));
+    when_false_trace(call_retval, exit, ERROR, "createDeviceOrGetKey returned error");
+    call_out_args = amxc_var_get_index(&ret, 1, AMXC_VAR_FLAG_DEFAULT);
+    when_null_trace(call_out_args, exit, ERROR, "createDeviceOrGetKey output arguments missing");
+    call_out_arg_already_exist = GET_BOOL(call_out_args, "already_exists");
+    call_out_arg_key = GET_CHAR(call_out_args, "key");
+    when_str_empty_trace(call_out_arg_key, exit, ERROR, "createDeviceOrGetKey 'key' output argument missing");
+
+    if(tgt_out_key != NULL) {
+        *tgt_out_key = strdup(call_out_arg_key);
     }
+    if(tgt_out_already_exists != NULL) {
+        *tgt_out_already_exists = call_out_arg_already_exist;
+    }
+    retval = true;
 
 exit:
     amxc_var_clean(&args);
@@ -193,7 +203,7 @@ char* gmap_devices_findByMac(const char* mac) {
                        gmap_get_timeout());
     when_failed_trace(status, exit, ERROR, "Error calling 'findByMac': %i", status);
 
-    const_key = amxc_var_constcast(cstring_t, &ret);
+    const_key = amxc_var_constcast(cstring_t, amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_DEFAULT));
     if((const_key == NULL) || (const_key[0] == '\0')) {
         // unclear if all busses will support nullable/optional return type,
         // so also unify empty string to NULL.
