@@ -1,3 +1,9 @@
+libgmap-client (0.4.0) unstable; urgency=medium
+
+  * LAN Device must have a uuid as unique (instance)key
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 03 Aug 2022 16:43:44 +0000
+
 libgmap-client (0.3.2) unstable; urgency=medium
 
   * Fix `gmap_devices_unlink` doing nothing

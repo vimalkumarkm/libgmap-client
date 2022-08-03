@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.0 - 2022-08-03(16:43:44 +0000)
+
+### Other
+
+- LAN Device must have a uuid as unique (instance)key
+
 ## Release v0.3.2 - 2022-07-12(15:13:14 +0000)
 
 ### Other
