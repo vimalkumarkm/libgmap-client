@@ -65,6 +65,8 @@ extern "C"
 {
 #endif
 
+#include <amxc/amxc.h>
+
 // doxygen has problems with these attributes
 #if !defined(USE_DOXYGEN)
 #define GMAP_PRIVATE __attribute__ ((visibility("hidden")))
@@ -80,24 +82,7 @@ extern "C"
 #define GMAP_INLINE
 #endif
 
-#include <amxc/amxc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
-#include <amxd/amxd_dm.h>
-#include <amxb/amxb.h>
-
-#define when_null(x, l, c) if(x == NULL) { c; goto l; }
-#define when_not_null(x, l, c) if(x != NULL) { c; goto l; }
-#define when_failed_status(x, l, c) if(x != 0) { c; goto l; }
-#define when_success(x, l, c) if(x == 0) { c; goto l; }
-#define when_true(x, l, c) if(x) { c; goto l; }
-#define when_false(x, l, c) if(!x) { c; goto l; }
-#define when_str_empty(x, l, c) if(x == NULL || x[0] == '\0') { c; goto l; }
-
-#include <gmap/gmap.h>
-#include <gmap/gmap_config.h>
-#include <gmap/gmap_devices.h>
-#include <gmap/gmap_devices_flags.h>
+amxc_llist_t* gmap_get_client_queries(void);
 
 #ifdef __cplusplus
 }

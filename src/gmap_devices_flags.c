@@ -58,8 +58,11 @@
 **
 ****************************************************************************/
 
-#include "gmap_priv.h"
 #include <string.h>
+#include <gmap/gmap_devices_flags.h>
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include "gmap_priv.h"
 
 
 uint32_t gmap_devices_flags_from_cstring(const char* flags) {
@@ -70,7 +73,7 @@ uint32_t gmap_devices_flags_from_cstring(const char* flags) {
     amxc_llist_init(&flags_list);
     amxc_string_init(&flags_string, 0);
 
-    when_str_empty(flags, exit, );
+    when_str_empty(flags, exit);
 
     amxc_string_appendf(&flags_string, "%s", flags);
     amxc_string_split_to_llist(&flags_string, &flags_list, '|');

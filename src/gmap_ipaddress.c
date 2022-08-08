@@ -61,7 +61,8 @@
 /**********************************************************
 * Include files
 **********************************************************/
-
+#include <gmap/gmap_ipaddress.h>
+#include <gmap/gmap_main.h>
 #include "gmap_priv.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -69,7 +70,13 @@
 #include <strings.h>
 #include <arpa/inet.h>
 #include <debug/sahtrace.h>
+#include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+#include <amxd/amxd_dm.h>
+#include <amxb/amxb.h>
+
 
 /**********************************************************
 * Macro definitions
@@ -229,8 +236,8 @@ amxd_status_t gmap_ip_device_delete_address(const char* key, uint32_t family, co
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, status = amxd_status_parameter_not_found);
-    when_str_empty(address, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(key, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(address, exit, status = amxd_status_parameter_not_found);
 
     status = gmap_ip_device_createPath(key, family, address, &obj_path);
     if(status != amxd_status_ok) {
@@ -262,7 +269,7 @@ amxd_status_t gmap_ip_device_add_address(const char* key, uint32_t family, const
     amxc_var_init(&param);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(key, exit, status = amxd_status_parameter_not_found);
 
     status = gmap_ip_device_createPath(key, family, NULL, &obj_path);
     if(status != amxd_status_ok) {
@@ -302,8 +309,8 @@ amxd_status_t gmap_ip_device_get_address(const char* key, uint32_t family, const
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, status = amxd_status_parameter_not_found);
-    when_str_empty(address, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(key, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(address, exit, status = amxd_status_parameter_not_found);
     status = gmap_ip_device_createPath(key, family, address, &obj_path);
     if(status != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to create the object path, with key: %s", key);
@@ -340,8 +347,8 @@ amxd_status_t gmap_ip_device_set_address(const char* key, uint32_t family, const
     amxc_var_init(&param);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, status = amxd_status_parameter_not_found);
-    when_str_empty(address, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(key, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(address, exit, status = amxd_status_parameter_not_found);
 
     status = gmap_ip_device_createPath(key, family, address, &obj_path);
     if(status != amxd_status_ok) {

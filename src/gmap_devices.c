@@ -58,16 +58,26 @@
 **
 ****************************************************************************/
 
-#include "gmap_priv.h"
+#define ME "gmapcld"
 
 #include <ctype.h>
-#include <string.h>
-#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+#include <gmap/gmap_device.h>
+#include <gmap/gmap_devices.h>
+#include <gmap/gmap_main.h>
+//#include <gmap/gmap_traverse.h>
+//#include <gmap/gmap_devices_flags.h>
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+#include <amxd/amxd_dm.h>
+#include <amxb/amxb.h>
 
-#define ME "gmapcld"
+#include "gmap_priv.h"
 
 bool gmap_devices_createDevice(const char* key,
                                const char* discovery_source,
@@ -88,7 +98,7 @@ bool gmap_devices_createDevice_ext(const char* key, const char* discovery_source
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "key", key);
@@ -259,8 +269,8 @@ bool gmap_devices_find(const char* expression,
     amxc_var_init(&args);
     amxc_var_init(ret);
 
-    when_null(expression, exit, retval = false);
-    when_null(ret, exit, retval = false);
+    when_null_status(expression, exit, retval = false);
+    when_null_status(ret, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "expression", expression);
@@ -292,7 +302,7 @@ bool gmap_devices_block(const char* key) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "key", key);
@@ -324,7 +334,7 @@ bool gmap_devices_unblock(const char* key) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "key", key);
@@ -356,7 +366,7 @@ bool gmap_devices_isBlocked(const char* key) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "key", key);
@@ -380,7 +390,6 @@ exit:
 
     return retval;
 }
-
 
 char* gmap_create_valid_object_name(const char* key) {
     char* retv = NULL;
@@ -411,7 +420,6 @@ char* gmap_create_key_from_object_name(const char* objectname) {
 
 }
 
-
 bool gmap_devices_link(const char* upper, const char* lower, const char* type) {
     int status = 0;
     bool retval = true;
@@ -422,8 +430,8 @@ bool gmap_devices_link(const char* upper, const char* lower, const char* type) {
     amxc_var_init(&ret);
 
 
-    when_str_empty(upper, exit, retval = false);
-    when_str_empty(lower, exit, retval = false);
+    when_str_empty_status(upper, exit, retval = false);
+    when_str_empty_status(lower, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "upper_device", upper);
@@ -460,8 +468,8 @@ bool gmap_devices_unlink(const char* upper, const char* lower) {
     amxc_var_init(&ret);
 
 
-    when_str_empty(upper, exit, retval = false);
-    when_str_empty(lower, exit, retval = false);
+    when_str_empty_status(upper, exit, retval = false);
+    when_str_empty_status(lower, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "upper_device", upper);
@@ -497,8 +505,8 @@ bool gmap_devices_setLink(const char* upper, const char* lower, const char* type
     amxc_var_init(&ret);
 
 
-    when_str_empty(upper, exit, retval = false);
-    when_str_empty(lower, exit, retval = false);
+    when_str_empty_status(upper, exit, retval = false);
+    when_str_empty_status(lower, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "upper_device", upper);

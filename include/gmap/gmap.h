@@ -66,66 +66,14 @@ extern "C"
 {
 #endif
 
-typedef enum _gmap_status_t {
-    gmap_status_ok,
-    gmap_status_break,
-    gmap_status_unknown_error,
-    gmap_status_internal_error,
-    gmap_status_invalid_parameter,
-    gmap_status_data_model_error,
-    gmap_status_odl_error,
-    gmap_status_invalid_key,
-    gmap_status_invalid_expression,
-    gmap_status_invalid_request,
-    gmap_status_file_not_available,
-    gmap_status_module_not_found,
-    gmap_status_option_not_found,
-    gmap_status_device_not_found,
-    gmap_status_device_limit_reached,
-    gmap_status_not_implemented,
-} gmap_status_t;
-
-/**
-   @brief
-   All possible traverse modes
- */
-typedef enum _gmap_traverse_mode {
-    gmap_traverse_this,               /**< Do not recurse into upper or lower devices linked to the starting device */
-    gmap_traverse_down,               /**< Traverse down until no more lower devices are available, the starting device is included in the traverse */
-    gmap_traverse_up,                 /**< Traverse up until no more upper devices are available, the starting device is included in the traverse */
-    gmap_traverse_down_exclusive,     /**< Traverse down until no more lower devices are available, skipping the starting device */
-    gmap_traverse_up_exclusive,       /**< Traverse up until no more upper devices are available, skipping the starting device */
-    gmap_traverse_one_down,           /**< Traverse only devices one down starting from the starting device , the starting device is included in the traverse*/
-    gmap_traverse_one_up,             /**< Traverse only devices one up starting from the starting device, the starting device is included in the traverse */
-    gmap_traverse_one_down_exclusive, /**< Traverse only devices one down starting from the starting device , skipping the starting device */
-    gmap_traverse_one_up_exclusive,   /**< Traverse only devices one up starting from the starting device, skipping the starting device */
-    gmap_traverse_max,                /**< This is not a valid traverse mode, only used as a maximum for loops */
-} gmap_traverse_mode_t;
-
-
-#define GMAP_TRAVERSE_THIS_STR               "this"               /**< @brief String representation of @ref gmap_traverse_this */
-#define GMAP_TRAVERSE_DOWN_STR               "down"               /**< @brief String representation of @ref gmap_traverse_down */
-#define GMAP_TRAVERSE_UP_STR                 "up"                 /**< @brief String representation of @ref gmap_traverse_up */
-#define GMAP_TRAVERSE_DOWN_EXCLUSIVE_STR     "down_exclusive"     /**< @brief String representation of @ref gmap_traverse_down_exclusive */
-#define GMAP_TRAVERSE_UP_EXCLUSIVE_STR       "up_exclusive"       /**< @brief String representation of @ref gmap_traverse_up_exclusive */
-#define GMAP_TRAVERSE_ONE_DOWN_STR           "one_down"           /**< @brief String representation of @ref gmap_traverse_one_down */
-#define GMAP_TRAVERSE_ONE_UP_STR             "one_up"             /**< @brief String representation of @ref gmap_traverse_one_up */
-#define GMAP_TRAVERSE_ONE_DOWN_EXCLUSIVE_STR "one_down_exclusive" /**< @brief String representation of @ref gmap_traverse_one_down_exclusive */
-#define GMAP_TRAVERSE_ONE_UP_EXCLUSIVE_STR   "one_up_exclusive"   /**< @brief String representation of @ref gmap_traverse_one_up_exclusive */
-
-gmap_traverse_mode_t gmap_traverse_mode(const char* str);
-const char* gmap_traverse_string(gmap_traverse_mode_t mode);
-
-
+#include <gmap/gmap_main.h>
+#include <gmap/gmap_status.h>
 #include <gmap/gmap_device.h>
 #include <gmap/gmap_ipaddress.h>
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_config.h>
 #include <gmap/gmap_query.h>
-
-void gmap_client_init(amxb_bus_ctx_t* bus_ctx);
-amxb_bus_ctx_t* gmap_get_bus_ctx(void);
-int gmap_get_timeout(void);
+#include <gmap/gmap_traverse.h>
 
 #ifdef __cplusplus
 }

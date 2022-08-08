@@ -66,6 +66,8 @@ extern "C"
 {
 #endif
 
+#include <amxc/amxc.h>
+
 /**
    @brief
    Do not add device details

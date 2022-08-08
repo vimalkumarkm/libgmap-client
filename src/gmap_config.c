@@ -58,8 +58,16 @@
 **
 ****************************************************************************/
 
-#include "gmap_priv.h"
+#include <gmap/gmap_config.h>
+#include <gmap/gmap_main.h>
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+#include <amxd/amxd_dm.h>
+#include <amxb/amxb.h>
 
+#include "gmap_priv.h"
 
 bool gmap_config_create(const char* module) {
     int status = 0;
@@ -70,7 +78,7 @@ bool gmap_config_create(const char* module) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(module, exit, retval = false);
+    when_str_empty_status(module, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "module", module);
@@ -107,9 +115,9 @@ bool gmap_config_set(const char* module,
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(module, exit, retval = false);
-    when_str_empty(option, exit, retval = false);
-    when_null(value, exit, retval = false);
+    when_str_empty_status(module, exit, retval = false);
+    when_str_empty_status(option, exit, retval = false);
+    when_null_status(value, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "module", module);
@@ -146,8 +154,8 @@ amxc_var_t* gmap_config_get(const char* module,
     amxc_var_new(&ret);
     amxc_var_init(&args);
 
-    when_str_empty(module, exit, status = 1);
-    when_str_empty(option, exit, status = 1);
+    when_str_empty_status(module, exit, status = 1);
+    when_str_empty_status(option, exit, status = 1);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "module", module);
@@ -178,7 +186,7 @@ bool gmap_config_save(const char* module) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(module, exit, retval = false);
+    when_str_empty_status(module, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "module", module);
@@ -212,7 +220,7 @@ bool gmap_config_load(const char* module) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty(module, exit, retval = false);
+    when_str_empty_status(module, exit, retval = false);
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "module", module);

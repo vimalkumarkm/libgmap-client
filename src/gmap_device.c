@@ -58,9 +58,18 @@
 **
 ****************************************************************************/
 
+#include <gmap/gmap_device.h>
+#include <gmap/gmap_main.h>
+#include <gmap/gmap_traverse.h>
+#include <gmap/gmap_devices_flags.h>
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+#include <amxd/amxd_dm.h>
+#include <amxb/amxb.h>
 
 #include "gmap_priv.h"
-
 
 bool gmap_device_setType(const char* key,
                          const char* type,
@@ -75,8 +84,8 @@ bool gmap_device_setType(const char* key,
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, retval = false);
-    when_str_empty(type, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
+    when_str_empty_status(type, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -117,8 +126,8 @@ bool gmap_device_setName(const char* key,
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, retval = false);
-    when_str_empty(name, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
+    when_str_empty_status(name, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -158,7 +167,7 @@ bool gmap_device_setActive(const char* key,
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -195,7 +204,7 @@ bool gmap_device_setTag(const char* key, const char* tags, const char* expressio
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -235,7 +244,7 @@ bool gmap_device_clearTag(const char* key, const char* tags, const char* express
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -274,7 +283,7 @@ bool gmap_device_hasTag(const char* key, const char* tags, const char* expressio
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -363,8 +372,8 @@ bool gmap_device_set(const char* key, amxc_var_t* values) {
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(key, exit, retval = false);
-    when_null(values, exit, retval = false);
+    when_str_empty_status(key, exit, retval = false);
+    when_null_status(values, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
 
@@ -400,7 +409,7 @@ bool gmap_device_setAlternative(const char* master, const char* alternative) {
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(master, exit, retval = false);
+    when_str_empty_status(master, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", master);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -436,7 +445,7 @@ bool gmap_device_removeAlternative(const char* master, const char* alternative) 
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(master, exit, retval = false);
+    when_str_empty_status(master, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", master);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -473,7 +482,7 @@ bool gmap_device_isAlternative(const char* master, const char* alternative) {
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
-    when_str_empty(master, exit, retval = false);
+    when_str_empty_status(master, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", master);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);

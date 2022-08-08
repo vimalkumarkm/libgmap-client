@@ -66,14 +66,14 @@ extern "C"
 {
 #endif
 
-#include <stdbool.h>
-
 #if !defined(USE_DOXYGEN)
 #define GMAP_INLINE static inline
 #else
 #define GMAP_INLINE
 #endif
 
+#include <stdbool.h>
+#include <amxc/amxc.h>
 
 bool gmap_config_create(const char* module);
 bool gmap_config_set(const char* module,

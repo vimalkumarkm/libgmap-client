@@ -57,13 +57,14 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <stdio.h>
+#include <gmap/gmap_main.h>
+#include <amxc/amxc_macros.h>
 #include "gmap_priv.h"
-
-#include "string.h"
-
 
 typedef struct _gmap_client {
     amxb_bus_ctx_t* bus_ctx;
+    amxc_llist_t queries;
     int timeout;
 } gmap_client_t;
 
@@ -72,100 +73,17 @@ static gmap_client_t client;
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
     client.bus_ctx = bus_ctx;
     client.timeout = 5;
+    amxc_llist_init(&client.queries);
 }
 
 amxb_bus_ctx_t* gmap_get_bus_ctx(void) {
     return client.bus_ctx;
 }
 
+amxc_llist_t* gmap_get_client_queries(void) {
+    return &(client.queries);
+}
+
 int gmap_get_timeout(void) {
     return client.timeout;
-}
-
-
-static const char* gmap_traverse_mode_strs[] = {
-    GMAP_TRAVERSE_THIS_STR,
-    GMAP_TRAVERSE_DOWN_STR,
-    GMAP_TRAVERSE_UP_STR,
-    GMAP_TRAVERSE_DOWN_EXCLUSIVE_STR,
-    GMAP_TRAVERSE_UP_EXCLUSIVE_STR,
-    GMAP_TRAVERSE_ONE_DOWN_STR,
-    GMAP_TRAVERSE_ONE_UP_STR,
-    GMAP_TRAVERSE_ONE_DOWN_EXCLUSIVE_STR,
-    GMAP_TRAVERSE_ONE_UP_EXCLUSIVE_STR,
-};
-
-
-/**
-   @ingroup gmap_traverse
-   @brief
-   Converts a string into a traverse mode
-
-   The following strings are converted into a traverse mode:
-   - "this" - @ref gmap_traverse_this
-   - "down" - @ref gmap_traverse_down
-   - "up" - @ref gmap_traverse_up
-   - "down exclusive" - @ref gmap_traverse_down_exclusive
-   - "up exclusive" - @ref gmap_traverse_up_exclusive
-   - "one level down" - @ref gmap_traverse_one_down
-   - "one level up" - @ref gmap_traverse_one_up
-   - "one level down exclusive" - @ref gmap_traverse_one_down_exclusive
-   - "one level up exclusive" - @ref gmap_traverse_one_up_exclusive
-
-   Any other string is converted in the @ref gmap_traverse_this traverse mode
-
-   @param str the string that must be converted into a traverse mode
-
-   @return
-   Returns the corresponding traverse mode
- */
-gmap_traverse_mode_t gmap_traverse_mode(const char* str) {
-    gmap_traverse_mode_t m;
-    if(!str) {
-        m = gmap_traverse_this;
-        goto exit;
-    }
-
-    for(m = gmap_traverse_this; m < gmap_traverse_max; m++) {
-        if(strcmp(str, gmap_traverse_mode_strs[m]) == 0) {
-            break;
-        }
-    }
-
-exit:
-    return (m >= gmap_traverse_max) ? gmap_traverse_this : m;
-}
-
-/**
-   @ingroup gmap_traverse
-   @brief
-   Converts a traverse mode into a string
-
-   The following traverse modes are converted into a string:
-   - @ref gmap_traverse_this - "this"
-   - @ref gmap_traverse_down - "down"
-   - @ref gmap_traverse_up - "up"
-   - @ref gmap_traverse_down_exclusive - "down exclusive"
-   - @ref gmap_traverse_up_exclusive - "up exclusive"
-   - @ref gmap_traverse_one_down - "one level down"
-   - @ref gmap_traverse_one_up - "one level up"
-   - @ref gmap_traverse_one_down_exclusive - "one level down exclusive"
-   - @ref gmap_traverse_one_up_exclusive - "one level up exclusive"
-
-   Any other value is converted into the string "this"
-
-   @note
-   - Do not free the returned pointer
-
-   @param mode The mode that needs to be converted into a string
-
-   @return
-   Returns the corresponding string
- */
-const char* gmap_traverse_string(gmap_traverse_mode_t mode) {
-    if(mode < gmap_traverse_max) {
-        return gmap_traverse_mode_strs[mode];
-    }
-
-    return gmap_traverse_mode_strs[gmap_traverse_this];
 }

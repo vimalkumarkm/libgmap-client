@@ -67,6 +67,8 @@ extern "C"
 #endif
 
 #include <stdbool.h>
+#include <amxc/amxc.h>
+
 
 #if !defined(USE_DOXYGEN)
 #define GMAP_INLINE static inline

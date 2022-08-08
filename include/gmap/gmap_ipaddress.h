@@ -71,6 +71,12 @@ extern "C"
 #else
 #define GMAP_INLINE
 #endif
+#include <stdbool.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+#include <amxd/amxd_dm.h>
+
 
 
 /**********************************************************

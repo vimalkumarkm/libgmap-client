@@ -66,9 +66,9 @@ extern "C"
 {
 #endif
 
-
 #include <stdbool.h>
-
+#include <amxc/amxc.h>
+#include "gmap_common_types.h"
 
 #if !defined(USE_DOXYGEN)
 #define GMAP_INLINE static inline

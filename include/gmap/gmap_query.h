@@ -1,6 +1,6 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** Copyright (c) 2022 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -67,52 +67,42 @@ extern "C"
 {
 #endif
 
-#include <stdbool.h>
-
-#if !defined(USE_DOXYGEN)
-#define GMAP_INLINE static inline
-#else
-#define GMAP_INLINE
-#endif
+#include <amxc/amxc.h>
 
 typedef enum _gmap_query_action {
-    gmap_query_expression_start_matching,   /**< A device started matching the expression of the query */
-    gmap_query_device_updated,              /**< One or more parameters of a matching device have changed */
-    gmap_query_expression_stop_matching,    /**< A device stopped matching the expression of the query */
-    gmap_query_error,                       /**< An error occured for this query, this action can only occur on client side */
+    gmap_query_expression_start_matching,   /* A device started matching the expression of the query */
+    gmap_query_device_updated,              /* One or more parameters of a matching device have changed */
+    gmap_query_expression_stop_matching,    /* A device stopped matching the expression of the query */
+    gmap_query_error,                       /* An error occured for this query, this action can only occur on client side */
 } gmap_query_action_t;
-
 
 typedef struct _gmap_query_t gmap_query_t;
 
 typedef void (* gmap_query_cb_t) (gmap_query_t* query, const char* key, amxc_var_t* device, gmap_query_action_t action);
 
-typedef struct _gmap_query_t {
+struct _gmap_query_t {
     amxc_llist_it_t it;
     const char* expression;
     const char* name;
     uint32_t id;
     uint32_t index;
     gmap_query_cb_t fn;
-    void* userdata;
-    amxc_var_t lastmatch;
-} gmap_query_t;
-
+    uint32_t refcount;
+    void* data;
+};
 
 gmap_query_t* gmap_query_open(const char* expression, const char* name, gmap_query_cb_t fn);
 gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap_query_cb_t fn, void* user_data);
+
 void gmap_query_close(gmap_query_t* query);
 
-gmap_query_t* gmap_query_find(uint32_t index);
+amxc_var_t* gmap_query_matchingDevices(gmap_query_t* query);
 
-amxc_var_t* gmap_query_matchingDevices(uint32_t index);
+bool gmap_query_index(gmap_query_t* gmap_query, uint32_t* index);
+bool gmap_query_id(gmap_query_t* gmap_query, uint32_t* id);
 
-uint32_t gmap_query_index(gmap_query_t* query);
-uint32_t gmap_query_id(gmap_query_t* query);
 const char* gmap_query_name(gmap_query_t* query);
 const char* gmap_query_expression(gmap_query_t* query);
-
-void query_subscribe(void);
 
 #ifdef __cplusplus
 }
