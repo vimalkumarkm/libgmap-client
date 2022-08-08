@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.1 - 2022-08-08(12:02:34 +0000)
+
+### Other
+
+- [prpl][gMap] gMap queries must be evaluated in the gMap server(not the lib)
+
 ## Release v0.4.0 - 2022-08-03(16:43:44 +0000)
 
 ### Other

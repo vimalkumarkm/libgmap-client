@@ -1,3 +1,9 @@
+libgmap-client (0.4.1) unstable; urgency=medium
+
+  * [prpl][gMap] gMap queries must be evaluated in the gMap server(not the lib)
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 08 Aug 2022 12:02:34 +0000
+
 libgmap-client (0.4.0) unstable; urgency=medium
 
   * LAN Device must have a uuid as unique (instance)key
