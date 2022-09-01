@@ -1,3 +1,9 @@
+libgmap-client (0.5.0) unstable; urgency=medium
+
+  * [prpl][gMap]RPC topology missing
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 01 Sep 2022 12:46:47 +0000
+
 libgmap-client (0.4.1) unstable; urgency=medium
 
   * [prpl][gMap] gMap queries must be evaluated in the gMap server(not the lib)

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.0 - 2022-09-01(12:46:47 +0000)
+
+### New
+
+- [prpl][gMap]RPC topology missing
+
 ## Release v0.4.1 - 2022-08-08(12:02:34 +0000)
 
 ### Other
