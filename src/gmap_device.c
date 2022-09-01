@@ -510,3 +510,42 @@ exit:
     return retval;
 
 }
+
+amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_traverse_mode_t mode, const char* flags) {
+    int status = 0;
+    amxc_var_t args;
+    amxc_var_t* ret = NULL;
+    amxc_string_t obj_path;
+    const char* modestring = gmap_traverse_string(mode);
+
+    when_str_empty(key, exit);
+
+    amxc_var_init(&args);
+    amxc_var_new(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "flags", flags);
+    amxc_var_add_key(cstring_t, &args, "expression", expression);
+    amxc_var_add_key(cstring_t, &args, "traverse", modestring);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       amxc_string_get(&obj_path, 0),
+                       "topology",
+                       &args,
+                       ret,
+                       gmap_get_timeout());
+
+    if(status != amxd_status_ok) {
+        amxc_var_delete(&ret);
+        ret = NULL;
+    }
+
+
+exit:
+    amxc_var_clean(&args);
+    amxc_string_clean(&obj_path);
+
+    return ret;
+}

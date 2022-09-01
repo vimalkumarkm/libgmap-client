@@ -105,6 +105,10 @@ uint32_t gmap_devices_flags_from_cstring(const char* flags) {
             ret |= GMAP_INCLUDE_FULL_LINKS;
             continue;
         }
+        if(strcmp(amxc_string_get(flag_string, 0), GMAP_TOPOLOGY_NO_RECURSE_STR) == 0) {
+            ret |= GMAP_TOPOLOGY_NO_RECURSE;
+            continue;
+        }
     }
 
 exit:
