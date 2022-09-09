@@ -1,0 +1,23 @@
+object Devices {
+
+        object Query[] {
+
+            %read-only string Name;
+
+            %unique %key string Alias;
+
+            %read-only string Expression;
+
+            event "gmap_query";
+
+            list matchingDevices();
+        }
+
+        htable openQuery(%mandatory string expression, string name);
+
+        void closeQuery(%mandatory uint32 index, %mandatory uint32 id);
+
+        bool createDevice(%mandatory string key, string discovery_source, string tags, bool "persistent", string default_name, variant values);
+
+        bool destroyDevice(%mandatory string key);
+}

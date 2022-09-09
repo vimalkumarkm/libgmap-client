@@ -1,4 +1,3 @@
-
 /****************************************************************************
 **
 ** Copyright (c) 2022 SoftAtHome
@@ -412,7 +411,7 @@ gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap
     collection = amxc_container_of(query->it.llist, gmap_client_side_query_t, queries);
     when_null(collection, exit);
     amxc_var_for_each(device, devices) {
-        const char* key = amxc_var_constcast(cstring_t, device);
+        const char* key = GET_CHAR(device, "Key");
         SAH_TRACEZ_INFO(ME, "matching device returned: %s", key);
         gmap_query_execute(collection, key, device, gmap_query_expression_start_matching, fn, query);
     }
@@ -479,24 +478,30 @@ amxc_var_t* gmap_query_matchingDevices(gmap_query_t* query) {
     int status = 0;
     amxc_var_t args;
     amxc_var_t ret;
+    amxc_var_t* content = NULL;
 
     amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_init(&ret);
 
     when_null_trace(query, exit, ERROR, "query is NULL pointer");
 
     amxc_string_init(&objname, 0);
-    amxc_string_setf(&objname, "Devices.Query.%s.", query->name);
+    amxc_string_setf(&objname, "Devices.Query.%s.", gmap_query_name(query));
     status = amxb_call(gmap_get_bus_ctx(),
-                       amxc_string_take_buffer(&objname),
+                       amxc_string_get(&objname, 0),
                        "matchingDevices",
                        &args,
                        &ret,
                        gmap_get_timeout());
     when_failed_trace(status, exit, ERROR, "Call matching devices failed for query name %s", query->name);
+    content = GETI_ARG(&ret, 0);
+    when_null_trace(content, exit, ERROR, "no output parameters returned from openquery");
+
     amxc_var_new(&retv);
-    amxc_var_copy(retv, &ret);
+    amxc_var_move(retv, content);
 exit:
+    amxc_string_clean(&objname);
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
     return retv;
