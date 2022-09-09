@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.1 - 2022-09-09(11:19:53 +0000)
+
+### Other
+
+- Create unit tests for amx gMap Query feature
+
 ## Release v0.5.0 - 2022-09-01(12:46:47 +0000)
 
 ### New

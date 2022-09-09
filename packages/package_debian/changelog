@@ -1,3 +1,9 @@
+libgmap-client (0.5.1) unstable; urgency=medium
+
+  * Create unit tests for amx gMap Query feature
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 Sep 2022 11:19:54 +0000
+
 libgmap-client (0.5.0) unstable; urgency=medium
 
   * [prpl][gMap]RPC topology missing
