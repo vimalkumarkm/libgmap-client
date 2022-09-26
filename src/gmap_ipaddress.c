@@ -70,6 +70,7 @@
 #include <strings.h>
 #include <arpa/inet.h>
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp_signal.h>
@@ -317,17 +318,18 @@ amxd_status_t gmap_ip_device_get_address(const char* key, uint32_t family, const
         goto exit;
     }
 
-    if(AMXB_STATUS_OK == amxb_get(gmap_get_bus_ctx(), amxc_string_get(&obj_path, 0), 0, &ret, gmap_get_timeout())) {
-        retval_obj = amxc_var_get_index(GETI_ARG(&ret, 0), 0, AMXC_VAR_FLAG_DEFAULT);
-        if(!amxc_var_is_null(retval_obj)) {
-            SAH_TRACEZ_INFO(ME, "An object with path %s was found", amxc_string_get(&obj_path, 0));
-            amxc_var_copy(ret_object, retval_obj);
-        } else {
-            SAH_TRACEZ_INFO(ME, "Did not find an object with path %s", amxc_string_get(&obj_path, 0));
-        }
+    status = amxb_get(gmap_get_bus_ctx(), amxc_string_get(&obj_path, 0), 0, &ret, gmap_get_timeout());
+    // Note: This can legitimately happen in case it does not exist while the caller does not assume
+    //       it exists. So trace level INFO instead of ERROR.
+    when_failed_trace(status, exit, INFO, "Did not find an object with path %s", amxc_string_get(&obj_path, 0));
+
+    retval_obj = amxc_var_get_index(GETI_ARG(&ret, 0), 0, AMXC_VAR_FLAG_DEFAULT);
+    if(!amxc_var_is_null(retval_obj)) {
+        SAH_TRACEZ_INFO(ME, "An object with path %s was found", amxc_string_get(&obj_path, 0));
+        amxc_var_copy(ret_object, retval_obj);
     } else {
         status = amxd_status_object_not_found;
-        SAH_TRACEZ_ERROR(ME, "Failed to execute amxb_get, for object with path: %s -> check if mib_ip is installed or the correct ipv4/ipv6 tag is added", amxc_string_get(&obj_path, 0));
+        SAH_TRACEZ_ERROR(ME, "Retrieval successful but no data %s", amxc_string_get(&obj_path, 0));
     }
 
 exit:

@@ -211,7 +211,7 @@ char* gmap_devices_findByMac(const char* mac) {
                        &args,
                        &ret,
                        gmap_get_timeout());
-    when_failed_trace(status, exit, ERROR, "Error calling 'findByMac': %i", status);
+    when_failed_trace(status, exit, ERROR, "Error calling 'findByMac' for '%s': %i", mac, status);
 
     const_key = amxc_var_constcast(cstring_t, amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_DEFAULT));
     if((const_key == NULL) || (const_key[0] == '\0')) {
