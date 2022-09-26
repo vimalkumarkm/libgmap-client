@@ -1,3 +1,9 @@
+libgmap-client (0.5.2) unstable; urgency=medium
+
+  * Do not spam log on ip not found
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 26 Sep 2022 12:43:39 +0000
+
 libgmap-client (0.5.1) unstable; urgency=medium
 
   * Create unit tests for amx gMap Query feature

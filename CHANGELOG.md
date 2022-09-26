@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.2 - 2022-09-26(12:43:39 +0000)
+
+### Other
+
+- Do not spam log on ip not found
+
 ## Release v0.5.1 - 2022-09-09(11:19:53 +0000)
 
 ### Other
