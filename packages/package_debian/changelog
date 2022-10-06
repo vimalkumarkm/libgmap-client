@@ -1,3 +1,9 @@
+libgmap-client (0.6.0) unstable; urgency=medium
+
+  * [amx][gmap] Define Name, setName(), delName() behaviour
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 06 Oct 2022 13:40:15 +0000
+
 libgmap-client (0.5.2) unstable; urgency=medium
 
   * Do not spam log on ip not found

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.0 - 2022-10-06(13:40:15 +0000)
+
+### Other
+
+- [amx][gmap] Define Name, setName(), delName() behaviour
+
 ## Release v0.5.2 - 2022-09-26(12:43:39 +0000)
 
 ### Other
