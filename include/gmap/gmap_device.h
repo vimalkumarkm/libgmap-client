@@ -145,9 +145,13 @@ extern "C"
 bool gmap_device_setType(const char* key,
                          const char* type,
                          const char* source);
+
+bool gmap_device_removeName(const char* key,
+                            const char* source);
 bool gmap_device_setName(const char* key,
                          const char* name,
                          const char* source);
+
 bool gmap_device_setActive(const char* key,
                            bool active);
 

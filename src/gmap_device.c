@@ -113,6 +113,40 @@ exit:
     return retval;
 }
 
+bool gmap_device_removeName(const char* key,
+                            const char* source) {
+    int status = 0;
+    bool retval = false;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_string_t obj_path;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    when_str_empty_status(key, exit, retval = false);
+
+    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "source", source);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       amxc_string_get(&obj_path, 0),
+                       "removeName",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+
+    if(status != 0) {
+        retval = false;
+    } else {
+        retval = amxc_var_dyncast(bool, &ret);
+    }
+exit:
+    return retval;
+}
+
 bool gmap_device_setName(const char* key,
                          const char* name,
                          const char* source) {

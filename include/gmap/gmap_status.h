@@ -82,6 +82,7 @@ typedef enum _gmap_status_t {
     gmap_status_option_not_found,
     gmap_status_device_not_found,
     gmap_status_device_limit_reached,
+    gmap_status_no_default_name,
     gmap_status_not_implemented,
 } gmap_status_t;
 
