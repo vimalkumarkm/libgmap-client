@@ -380,13 +380,18 @@ exit:
 }
 
 uint32_t gmap_ip_family(const char* ipaddress) {
-    char* pos = strchr(ipaddress, ':');
+    char* pos = NULL;
+    when_null_trace(ipaddress, error, ERROR, "NULL");
+    pos = strchr(ipaddress, ':');
 
     if(pos) {
         return AF_INET6;
     } else {
         return AF_INET;
     }
+
+error:
+    return AF_INET;
 }
 
 uint32_t gmap_ip_family_string2id(const char* family) {

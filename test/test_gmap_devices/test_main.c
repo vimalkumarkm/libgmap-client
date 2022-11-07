@@ -67,20 +67,21 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_gmap_create_device),
-        cmocka_unit_test(test_gmap_destroy_device),
-        cmocka_unit_test(test_gmap_find),
-        cmocka_unit_test(test_gmap_createDeviceOrGetKey__success),
-        cmocka_unit_test(test_gmap_createDeviceOrGetKey__failure),
-        cmocka_unit_test(test_gmap_findByMac__success),
-        cmocka_unit_test(test_gmap_findByMac__not_found),
-        cmocka_unit_test(test_gmap_findByMac__failure),
-        cmocka_unit_test(test_gmap_devices_flags_from_cstring),
-        cmocka_unit_test(test_gmap_device_string_from_flags),
-        cmocka_unit_test(test_gmap_block),
-        cmocka_unit_test(test_gmap_unblock),
-        cmocka_unit_test(test_gmap_is_blocked),
+        cmocka_unit_test_setup_teardown(test_gmap_create_device, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_destroy_device, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_find, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_createDeviceOrGetKey__success, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_createDeviceOrGetKey__failure, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_findByMac__success, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_findByMac__not_found, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_findByMac__failure, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_findByIp, test_gmap_findByIp_setup, test_gmap_findByIp_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_devices_flags_from_cstring, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_device_string_from_flags, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_block, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_unblock, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_is_blocked, test_gmap_setup, test_gmap_teardown),
 
     };
-    return cmocka_run_group_tests(tests, test_gmap_setup, NULL);
+    return cmocka_run_group_tests(tests, NULL, NULL);
 }

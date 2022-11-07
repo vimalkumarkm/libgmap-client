@@ -1,0 +1,65 @@
+%populate {
+
+    object Devices.Device {
+        instance add("dev1"){
+            object IPv4Address {
+                instance add(){
+                    parameter Address = "192.168.1.1";
+                    parameter Status = "reachable";
+                }
+                instance add(){
+                    parameter Address = "192.168.1.2";
+                    parameter Status = "not reachable";
+                }
+                instance add(){
+                    parameter Address = "192.168.1.3";
+                    parameter Status = "not reachable";
+                }
+            }
+            object IPv6Address {
+                instance add(){
+                    parameter Address = "fe80::1:1:1";
+                    parameter Status = "reachable";
+                }
+                instance add(){
+                    parameter Address = "fe80::1:1:2";
+                    parameter Status = "not reachable";
+                }
+                instance add(){
+                    parameter Address = "fe80::1:1:3";
+                    parameter Status = "not reachable";
+                }
+            }
+        }
+        instance add("dev2"){
+            object IPv4Address {
+                instance add(){
+                    parameter Address = "192.168.1.1";
+                    parameter Status = "not reachable";
+                }
+                instance add(){
+                    parameter Address = "192.168.1.2";
+                    parameter Status = "reachable";
+                }
+                instance add(){
+                    parameter Address = "192.168.1.3";
+                    parameter Status = "not reachable";
+                }
+            }
+            object IPv6Address {
+                instance add(){
+                    parameter Address = "fe80::1:1:1";
+                    parameter Status = "not reachable";
+                }
+                instance add(){
+                    parameter Address = "fe80::1:1:2";
+                    parameter Status = "reachable";
+                }
+                instance add(){
+                    parameter Address = "fe80::1:1:3";
+                    parameter Status = "not reachable";
+                }
+            }
+        }
+    }
+}

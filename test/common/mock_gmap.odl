@@ -1,5 +1,27 @@
 object Devices {
 
+        object Device[] {
+
+            %unique %key string Alias;
+
+            string DiscoverySource;
+            
+            object IPv4Address[] {
+                string Address;
+                string Status = "not reachable";
+                string Scope = "unknown";
+                string AddressSource;
+                bool Reserved;
+            }
+
+            object IPv6Address[] {
+                string Address;
+                string Status = "not reachable";
+                string Scope = "unknown";
+                string AddressSource;
+            }
+        }
+
         object Query[] {
 
             %read-only string Name;

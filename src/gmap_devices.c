@@ -63,17 +63,18 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
 #include <gmap/gmap_device.h>
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_main.h>
-//#include <gmap/gmap_traverse.h>
-//#include <gmap/gmap_devices_flags.h>
+#include <gmap/gmap_ipaddress.h>
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp_signal.h>
 #include <amxp/amxp_slot.h>
+#include <amxp/amxp_expression.h>
 #include <amxd/amxd_dm.h>
 #include <amxb/amxb.h>
 
@@ -226,6 +227,38 @@ exit:
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
     return key;
+}
+
+char* gmap_devices_findByIp(const char* ip) {
+    const char* ip_family = NULL;
+    amxc_var_t ret;
+    amxp_expr_t expression;
+    amxc_string_t path;
+    const char* dev_key_const = NULL;
+    char* dev_key = NULL;
+    amxp_expr_status_t status_expr = amxp_expr_status_unknown_error;
+    int status_path = -1;
+    amxc_var_init(&ret);
+    amxc_string_init(&path, 0);
+    when_null_trace(ip, exit, ERROR, "NULL");
+
+    ip_family = gmap_ip_family(ip) == AF_INET6 ? "IPv6Address" : "IPv4Address";
+    status_expr = amxp_expr_buildf(&expression, "Address ^= '%s' and Status == '%s'", ip, GMAP_IP_STATUS_REACHABLE);
+    when_failed_trace(status_expr, exit_expr, ERROR, "Failed to build expression");
+    status_path = amxc_string_setf(&path, "Devices.Device.*.%s.[%s].^.^.", ip_family, amxp_expr_get_string(&expression));
+    when_failed_trace(status_path, exit_expr, ERROR, "Failed to build path");
+    amxb_get(gmap_get_bus_ctx(), amxc_string_get(&path, 0), 0, &ret, gmap_get_timeout());
+    dev_key_const = GETP_CHAR(amxc_var_get_index(GETI_ARG(&ret, 0), 0, AMXC_VAR_FLAG_DEFAULT), "Alias");
+    dev_key = dev_key_const == NULL ? NULL : strdup(dev_key_const);
+
+exit_expr:
+    amxp_expr_clean(&expression);
+exit:
+    amxc_string_clean(&path);
+    amxc_var_clean(&ret);
+
+
+    return dev_key;
 }
 
 bool gmap_devices_destroyDevice(const char* key) {

@@ -186,10 +186,6 @@ bool gmap_device_removeAlternative(const char* master, const char* alternative);
 bool gmap_device_isAlternative(const char* master, const char* alternative);
 amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_traverse_mode_t mode, const char* flags);
 
-
-char* gmap_device_path(const char* key);
-
-
 #ifdef __cplusplus
 }
 #endif

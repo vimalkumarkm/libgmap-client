@@ -106,6 +106,7 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      int timeout);
 
 int test_gmap_setup(void** state);
+int test_gmap_teardown(void** state);
 
 void test_gmap_create_device(void** state);
 void test_gmap_destroy_device(void** state);
@@ -114,8 +115,12 @@ void test_gmap_createDeviceOrGetKey__success(void** state);
 void test_gmap_createDeviceOrGetKey__failure(void** state);
 
 void test_gmap_findByMac__success(void** state);
-void test_gmap_findByMac__not_found(UNUSED void** state);
+void test_gmap_findByMac__not_found(void** state);
 void test_gmap_findByMac__failure(void** state);
+
+int test_gmap_findByIp_setup(void** state);
+int test_gmap_findByIp_teardown(void** state);
+void test_gmap_findByIp(void** state);
 
 void test_gmap_find(void** state);
 

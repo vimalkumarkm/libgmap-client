@@ -135,6 +135,12 @@ int test_gmap_setup(UNUSED void** state) {
     return 0;
 }
 
+int test_gmap_teardown(UNUSED void** state) {
+    sahTraceClose();
+
+    return 0;
+}
+
 amxb_bus_ctx_t* test_gmap_get_bus_ctx(void) {
     return &dummy;
 }
