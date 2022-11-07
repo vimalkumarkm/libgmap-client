@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.0 - 2022-11-07(11:38:04 +0000)
+
+### Other
+
+- Add gmap_devices_findByIp
+
 ## Release v0.6.0 - 2022-10-06(13:40:15 +0000)
 
 ### Other
