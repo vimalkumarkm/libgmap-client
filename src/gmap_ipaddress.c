@@ -301,36 +301,36 @@ exit:
     return status;
 }
 
-amxd_status_t gmap_ip_device_get_address(const char* key, uint32_t family, const char* address, amxc_var_t* const ret_object) {
-    amxd_status_t status = amxd_status_ok;
+/**
+ *
+ * @param address Can be NULL.
+ * @param target: the output parameter
+ */
+static amxd_status_t s_get_address_or_addresses(const char* key, uint32_t family, const char* address, amxc_var_t* target) {
+    amxd_status_t status = amxd_status_parameter_not_found;
     amxc_var_t* retval_obj = NULL;
     amxc_var_t ret;
     amxc_string_t obj_path;
-
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
+    when_str_empty_trace(key, exit, ERROR, "NULL/Empty");
+    when_null_trace(target, exit, ERROR, "NULL");
 
-    when_str_empty_status(key, exit, status = amxd_status_parameter_not_found);
-    when_str_empty_status(address, exit, status = amxd_status_parameter_not_found);
     status = gmap_ip_device_createPath(key, family, address, &obj_path);
-    if(status != amxd_status_ok) {
-        SAH_TRACEZ_ERROR(ME, "Failed to create the object path, with key: %s", key);
-        goto exit;
-    }
+    when_failed_trace(status, exit, ERROR, "Failed to create the object path, with key: %s", key);
 
     status = amxb_get(gmap_get_bus_ctx(), amxc_string_get(&obj_path, 0), 0, &ret, gmap_get_timeout());
     // Note: This can legitimately happen in case it does not exist while the caller does not assume
     //       it exists. So trace level INFO instead of ERROR.
     when_failed_trace(status, exit, INFO, "Did not find an object with path %s", amxc_string_get(&obj_path, 0));
-
-    retval_obj = amxc_var_get_index(GETI_ARG(&ret, 0), 0, AMXC_VAR_FLAG_DEFAULT);
-    if(!amxc_var_is_null(retval_obj)) {
-        SAH_TRACEZ_INFO(ME, "An object with path %s was found", amxc_string_get(&obj_path, 0));
-        amxc_var_copy(ret_object, retval_obj);
-    } else {
+    retval_obj = GETI_ARG(&ret, 0);
+    if(amxc_var_is_null(retval_obj)) {
+        SAH_TRACEZ_INFO(ME, "Did not find an object with path %s", amxc_string_get(&obj_path, 0));
         status = amxd_status_object_not_found;
-        SAH_TRACEZ_ERROR(ME, "Retrieval successful but no data %s", amxc_string_get(&obj_path, 0));
+        goto exit;
     }
+
+    amxc_var_move(target, retval_obj);
 
 exit:
     amxc_var_clean(&ret);
@@ -338,6 +338,82 @@ exit:
     return status;
 }
 
+amxd_status_t gmap_ip_device_get_address(const char* key, uint32_t family, const char* address, amxc_var_t* const ret_object) {
+    amxd_status_t status = amxd_status_ok;
+    amxc_var_t* retval_obj = NULL;
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+    when_str_empty_status(key, exit, status = amxd_status_parameter_not_found);
+    when_str_empty_status(address, exit, status = amxd_status_parameter_not_found);
+    when_null_status(ret_object, exit, status = amxd_status_parameter_not_found);
+
+    status = s_get_address_or_addresses(key, family, address, &ret);
+    when_failed_trace(status, exit, INFO, "Address not found %s %s", key, address);
+
+    retval_obj = GETI_ARG(&ret, 0);
+    if(!amxc_var_is_null(retval_obj)) {
+        SAH_TRACEZ_INFO(ME, "Found address %s for %s", address, key);
+        amxc_var_copy(ret_object, retval_obj);
+    } else {
+        status = amxd_status_object_not_found;
+        SAH_TRACEZ_INFO(ME, "Address not found %s %s", key, address);
+    }
+
+exit:
+    amxc_var_clean(&ret);
+    return status;
+}
+
+/**
+ * Changes
+ * ```{"Some.Path.SomeWhere" => {"Address": "192.168.1.2", "Foo": "bar", ...}, ...}```
+ * into
+ * ```{"192.168.1.2" => {"Address": "192.168.1.2", "Foo": "bar", ...}, ...}```.
+ */
+static void s_rename_key_to_address(amxc_var_t* src_addresses, amxc_var_t* tgt_addresses) {
+    amxc_var_for_each(src_addr_fields, tgt_addresses) {
+        const char* ip = GET_CHAR(src_addr_fields, "Address");
+        const amxc_htable_t* src_addr_fields_htable = amxc_var_constcast(amxc_htable_t, src_addr_fields);
+        when_null_trace(src_addr_fields_htable, exit, ERROR, "NULL");
+        if(ip == NULL) {
+            // Ignore the `"Devices.Device.<mydev>.IPv4Address." = {}` entry.
+            continue;
+        }
+        if(amxc_var_get_key(tgt_addresses, ip, AMXC_VAR_FLAG_DEFAULT) != NULL) {
+            SAH_TRACEZ_ERROR(ME, "Duplicate %s", ip);
+            continue;
+        }
+        amxc_var_add_new_key_amxc_htable_t(src_addresses, ip, src_addr_fields_htable);
+    }
+
+exit:
+    return;
+}
+
+amxd_status_t gmap_ip_device_get_addresses(const char* key, amxc_var_t* target_addresses) {
+    amxc_var_t ret;
+    amxd_status_t status = amxd_status_parameter_not_found;
+    amxc_var_init(&ret);
+
+    when_str_empty_trace(key, exit, ERROR, "NULL/Empty");
+    when_null_trace(target_addresses, exit, ERROR, "NULL");
+    amxc_var_set_type(target_addresses, AMXC_VAR_ID_HTABLE);
+
+    status = s_get_address_or_addresses(key, AF_INET, NULL, &ret);
+    when_failed_trace(status, exit, INFO, "Error retrieving ipv4 addresses for %s", key);
+    s_rename_key_to_address(target_addresses, &ret);
+
+    amxc_var_clean(&ret);
+    status = s_get_address_or_addresses(key, AF_INET6, NULL, &ret);
+    when_failed_trace(status, exit, INFO, "Error retrieving ipv6 addresses for %s", key);
+    s_rename_key_to_address(target_addresses, &ret);
+
+    status = amxd_status_ok;
+exit:
+    amxc_var_clean(&ret);
+    return status;
+}
 
 amxd_status_t gmap_ip_device_set_address(const char* key, uint32_t family, const char* address, const char* scope, const char* status_value, const char* address_source, bool reserved) {
     amxd_status_t status = amxd_status_ok;

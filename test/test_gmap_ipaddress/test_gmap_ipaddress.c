@@ -59,21 +59,39 @@
 ****************************************************************************/
 
 #include "test_gmap_ipaddress.h"
+#include "../common/mock.h"
 #include <gmap/gmap.h>
 #include <sys/socket.h>
+#include <debug/sahtrace.h>
 
-static amxb_bus_ctx_t dummy;
+static amxd_dm_t dm;
+static amxo_parser_t parser;
+static amxb_bus_ctx_t* bus_ctx = NULL;
 
-int test_gmap_setup(UNUSED void** state) {
+int test_gmap_ipaddress_setup(UNUSED void** state) {
+    sahTraceOpen("test", TRACE_TYPE_STDERR);
+    sahTraceSetLevel(TRACE_LEVEL_ERROR);
+    sahTraceSetTimeFormat(TRACE_TIME_APP_SECONDS);
 
-    gmap_client_init(&dummy);
+    test_init_dummy_dm(&dm, &parser); // Note: also reads ../common/mock_gmap.odl
+
+    bus_ctx = amxb_be_who_has("Devices");
+    gmap_client_init(bus_ctx);
+    return 0;
+}
+
+int test_gmap_ipaddress_teardown(UNUSED void** state) {
+    test_clean_dummy_dm(&dm, &parser);
+    bus_ctx = NULL;
+
+    sahTraceClose();
     return 0;
 }
 
 void test_gmap_add(UNUSED void** state) {
 
     amxd_status_t status = amxd_status_unknown_error;
-    expect_memory_count(__wrap_amxb_add, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_add, bus_ctx, bus_ctx, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_add, object, "Devices.Device.testKey.IPv4Address.", 1);
     expect_value_count(__wrap_amxb_add, index, 0, 1);
     expect_value_count(__wrap_amxb_add, timeout, gmap_get_timeout(), 1);
@@ -84,28 +102,218 @@ void test_gmap_add(UNUSED void** state) {
     assert_int_equal((int) status, (int) amxd_status_ok);
 }
 
-void test_gmap_get(UNUSED void** state) {
+static void s_assert_dev1ip1(const amxc_var_t* ip1) {
+    assert_non_null(ip1);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, ip1)), 5);
+    assert_string_equal("192.168.1.1", GET_CHAR(ip1, "Address"));
+    assert_string_equal("not reachable", GET_CHAR(ip1, "Status"));
+    assert_string_equal("unknown", GET_CHAR(ip1, "Scope"));
+    assert_string_equal("my addr source", GET_CHAR(ip1, "AddressSource"));
+    assert_true(GET_BOOL(ip1, "Reserved"));
+}
+
+void test_gmap_ip_device_get_adress__normalcase(UNUSED void** state) {
     amxc_var_t ip;
+    amxd_status_t status = amxd_status_unknown_error;
     amxc_var_init(&ip);
 
-    amxd_status_t status = amxd_status_unknown_error;
-    expect_memory_count(__wrap_amxb_get, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
-    expect_string_count(__wrap_amxb_get, object, "Devices.Device.testKey.IPv4Address.[Address == '10.10.10.10'].", 1);
-    expect_value_count(__wrap_amxb_get, depth, 0, 1);
-    expect_value_count(__wrap_amxb_get, timeout, gmap_get_timeout(), 1);
-    will_return(__wrap_amxb_get, 0);
+    // GIVEN a gmap datamodel that contains a number of IP addresses
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
 
-    status = gmap_ip_device_get_address("testKey", gmap_ip_family_string2id("ipv4"), "10.10.10.10", &ip);
-    assert_int_equal(amxc_var_type_of(&ip), AMXC_VAR_ID_HTABLE);
-    assert_int_equal((int) status, (int) amxd_status_ok);
+    // WHEN getting one IP address
+    status = gmap_ip_device_get_address("dev1", gmap_ip_family_string2id("ipv4"), "192.168.1.1", &ip);
+
+    // THEN the data contains the fields that we loaded above (of the correct IP)
+    assert_int_equal(status, amxd_status_ok);
+    s_assert_dev1ip1(&ip);
 
     amxc_var_clean(&ip);
+}
+
+void test_gmap_ip_device_get_adress__ip_not_found(UNUSED void** state) {
+    amxc_var_t ip;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_init(&ip);
+
+    // GIVEN a gmap datamodel that contains a number of IP addresses
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+
+    // WHEN getting an IP address that does not exist
+    status = gmap_ip_device_get_address("dev1", gmap_ip_family_string2id("ipv4"), "192.168.1.4", &ip);
+
+    // THEN an error is returned
+    assert_int_not_equal(status, amxd_status_ok);
+
+    amxc_var_clean(&ip);
+}
+
+void test_gmap_ip_device_get_adress__wrong_device(UNUSED void** state) {
+    amxc_var_t ip;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_init(&ip);
+
+    // GIVEN a gmap datamodel that contains a number of IP addresses
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+
+    // WHEN getting an IP address on the wrong device
+    status = gmap_ip_device_get_address("dev0", gmap_ip_family_string2id("ipv4"), "192.168.1.2", &ip);
+
+    // THEN an error is returned
+    assert_int_not_equal(status, amxd_status_ok);
+
+    amxc_var_clean(&ip);
+}
+
+void test_gmap_ip_device_get_adress__device_does_not_exist(UNUSED void** state) {
+    amxc_var_t ip;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_init(&ip);
+
+    // GIVEN a gmap datamodel that contains a number of IP addresses
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+
+    // WHEN getting an IP address on the wrong device
+    status = gmap_ip_device_get_address("nonexisting_device", gmap_ip_family_string2id("ipv4"), "192.168.1.2", &ip);
+
+    // THEN an error is returned
+    assert_int_not_equal(status, amxd_status_ok);
+
+    amxc_var_clean(&ip);
+}
+
+void test_gmap_ip_device_get_adress__ipv6(UNUSED void** state) {
+    amxc_var_t ip;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_init(&ip);
+
+    // GIVEN a gmap datamodel that contains a number of IP addresses
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+
+    // WHEN getting an IP address on the wrong device
+    status = gmap_ip_device_get_address("dev1", gmap_ip_family_string2id("ipv6"), "fe80::a2b5:49ff:fe0a:3000", &ip);
+
+    // THEN the data contains the fields that we loaded above (of the correct IP)
+    assert_int_equal(status, amxd_status_ok);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &ip)), 4);
+    assert_string_equal("fe80::a2b5:49ff:fe0a:3000", GET_CHAR(&ip, "Address"));
+    assert_string_equal("reachable", GET_CHAR(&ip, "Status"));
+    assert_string_equal("link", GET_CHAR(&ip, "Scope"));
+    assert_string_equal("source3", GET_CHAR(&ip, "AddressSource"));
+
+    amxc_var_clean(&ip);
+}
+
+void test_gmap_ip_device_get_adress__invalid_argument(UNUSED void** state) {
+    amxc_var_t ips;
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+    amxc_var_init(&ips);
+
+    // Invalid key:
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_address(NULL, gmap_ip_family_string2id("ipv4"), "192.168.1.1", &ips));
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_address("", gmap_ip_family_string2id("ipv4"), "192.168.1.1", &ips));
+
+    // Invalid ip family:
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_address("dev1", 0, "192.168.1.1", &ips));
+
+    // Invalid IP
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_address("dev1", gmap_ip_family_string2id("ipv4"), "", &ips));
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_address("dev1", gmap_ip_family_string2id("ipv4"), NULL, &ips));
+
+    // Invalid target variant:
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_address("dev1", gmap_ip_family_string2id("ipv4"), "192.168.1.1", NULL));
+
+    amxc_var_clean(&ips);
+}
+
+
+void test_gmap_ip_device_get_adresses__normalcase(UNUSED void** state) {
+    amxc_var_t ips;
+    const amxc_var_t* ip1;
+    const amxc_var_t* ip2;
+    const amxc_var_t* ip3;
+    const amxc_var_t* ip4;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_init(&ips);
+
+    // GIVEN a gmap datamodel that contains a number of IP addresses
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+
+    // WHEN getting the addresses
+    status = gmap_ip_device_get_addresses("dev1", &ips);
+
+    // THEN the data contains all IP addresses
+    assert_int_equal(status, amxd_status_ok);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &ips)), 4);
+    // ip1:
+    ip1 = GET_ARG(&ips, "192.168.1.1");
+    s_assert_dev1ip1(ip1);
+    // ip2:
+    ip2 = GET_ARG(&ips, "192.168.1.2");
+    assert_non_null(ip2);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, ip2)), 5);
+    assert_string_equal("192.168.1.2", GET_CHAR(ip2, "Address"));
+    assert_string_equal("reachable", GET_CHAR(ip2, "Status"));
+    assert_string_equal("global", GET_CHAR(ip2, "Scope"));
+    assert_string_equal("addr source 2", GET_CHAR(ip2, "AddressSource"));
+    assert_false(GET_BOOL(ip2, "Reserved"));
+    // ip3:
+    ip3 = GET_ARG(&ips, "fe80::a2b5:49ff:fe0a:3000");
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, ip3)), 4);
+    assert_string_equal("fe80::a2b5:49ff:fe0a:3000", GET_CHAR(ip3, "Address"));
+    assert_string_equal("reachable", GET_CHAR(ip3, "Status"));
+    assert_string_equal("link", GET_CHAR(ip3, "Scope"));
+    assert_string_equal("source3", GET_CHAR(ip3, "AddressSource"));
+    // ip4:
+    ip4 = GET_ARG(&ips, "fe80::a2b5:49ff:fe0a:4000");
+    assert_non_null(ip4);
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, ip4)), 4);
+    assert_string_equal("fe80::a2b5:49ff:fe0a:4000", GET_CHAR(ip4, "Address"));
+    assert_string_equal("not reachable", GET_CHAR(ip4, "Status"));
+    assert_string_equal("link", GET_CHAR(ip4, "Scope"));
+    assert_string_equal("source4", GET_CHAR(ip4, "AddressSource"));
+
+    amxc_var_clean(&ips);
+}
+
+void test_gmap_ip_device_get_adresses__no_address(UNUSED void** state) {
+    amxc_var_t ips;
+    amxd_status_t status = amxd_status_unknown_error;
+    amxc_var_init(&ips);
+
+    // GIVEN a gmap datamodel with a device that has no IP addresses
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+
+    // WHEN getting the addresses of that ip-less device
+    status = gmap_ip_device_get_addresses("dev_noip", &ips);
+
+    // THEN no error is returned
+    assert_int_equal(status, amxd_status_ok);
+    // THEN no addresses are returned
+    assert_int_equal(AMXC_VAR_ID_HTABLE, amxc_var_type_of(&ips));
+    assert_int_equal(amxc_htable_size(amxc_var_constcast(amxc_htable_t, &ips)), 0);
+
+    amxc_var_clean(&ips);
+}
+
+void test_gmap_ip_device_get_adresses__invalid_argument(UNUSED void** state) {
+    amxc_var_t ips;
+    assert_int_equal(0, amxo_parser_parse_file(&parser, "mock_gmap_address_data.odl", amxd_dm_get_root(&dm)));
+    amxc_var_init(&ips);
+
+    // Invalid device key:
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_addresses(NULL, &ips));
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_addresses("", &ips));
+
+    // Invalid target variant:
+    assert_int_not_equal(amxd_status_ok, gmap_ip_device_get_addresses("dev1", NULL));
+
+    amxc_var_clean(&ips);
 }
 
 void test_gmap_set(UNUSED void** state) {
 
     amxd_status_t status = amxd_status_unknown_error;
-    expect_memory_count(__wrap_amxb_set, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_set, bus_ctx, bus_ctx, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_set, object, "Devices.Device.testKey.IPv4Address.[Address == '10.10.10.10'].", 1);
     expect_value_count(__wrap_amxb_set, timeout, gmap_get_timeout(), 1);
     will_return(__wrap_amxb_set, 0);
@@ -117,7 +325,7 @@ void test_gmap_set(UNUSED void** state) {
 void test_gmap_del(UNUSED void** state) {
 
     amxd_status_t status = amxd_status_unknown_error;
-    expect_memory_count(__wrap_amxb_del, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_del, bus_ctx, bus_ctx, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_del, object, "Devices.Device.testKey.IPv4Address.[Address == '10.10.10.10'].", 1);
     expect_value_count(__wrap_amxb_del, index, 0, 1);
     expect_value_count(__wrap_amxb_del, name, NULL, 1);
@@ -209,25 +417,6 @@ int __wrap_amxb_add(amxb_bus_ctx_t* const bus_ctx,
     assert_int_equal(amxc_var_type_of(values), AMXC_VAR_ID_HTABLE);
 
     amxc_var_set(bool, ret, true);
-    return (int) mock();
-}
-
-int __wrap_amxb_get(amxb_bus_ctx_t* const bus_ctx,
-                    const char* object,
-                    uint32_t depth,
-                    amxc_var_t* ret,
-                    int timeout) {
-    check_expected_ptr(bus_ctx);
-    check_expected_ptr(object);
-    check_expected_ptr(depth);
-    check_expected(timeout);
-
-    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
-    amxc_var_t* table = amxc_var_add(amxc_htable_t, ret, NULL);
-    amxc_var_t* table2 = amxc_var_add_key(amxc_htable_t, table, "test", NULL);
-    amxc_var_add_key(cstring_t, table2, "test1", "test1");
-    amxc_var_add_key(cstring_t, table2, "test2", "test2");
-
     return (int) mock();
 }
 

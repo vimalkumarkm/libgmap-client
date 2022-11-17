@@ -77,10 +77,19 @@
 #include <amxd/amxd_dm.h>
 #include <amxb/amxb.h>
 
-int test_gmap_setup(void** state);
+int test_gmap_ipaddress_setup(void** state);
+int test_gmap_ipaddress_teardown(void** state);
 
 void test_gmap_add(UNUSED void** state);
-void test_gmap_get(UNUSED void** state);
+void test_gmap_ip_device_get_adress__normalcase(void** state);
+void test_gmap_ip_device_get_adress__ip_not_found(void** state);
+void test_gmap_ip_device_get_adress__wrong_device(void** state);
+void test_gmap_ip_device_get_adress__device_does_not_exist(void** state);
+void test_gmap_ip_device_get_adress__ipv6(void** state);
+void test_gmap_ip_device_get_adress__invalid_argument(void** state);
+void test_gmap_ip_device_get_adresses__normalcase(void** state);
+void test_gmap_ip_device_get_adresses__no_address(void** state);
+void test_gmap_ip_device_get_adresses__invalid_argument(void** state);
 void test_gmap_set(UNUSED void** state);
 void test_gmap_del(UNUSED void** state);
 
@@ -101,12 +110,6 @@ int __wrap_amxb_add(amxb_bus_ctx_t* const bus_ctx,
                     uint32_t index,
                     const char* name,
                     amxc_var_t* values,
-                    amxc_var_t* ret,
-                    int timeout);
-
-int __wrap_amxb_get(amxb_bus_ctx_t* const bus_ctx,
-                    const char* object,
-                    uint32_t depth,
                     amxc_var_t* ret,
                     int timeout);
 

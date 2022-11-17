@@ -124,6 +124,14 @@ amxd_status_t gmap_ip_device_delete_address(const char* key, uint32_t family, co
 amxd_status_t gmap_ip_device_get_address(const char* key, uint32_t family, const char* address, amxc_var_t* const ret_object);
 
 /**
+ *  get all addresses of the device with given key.
+ *
+ * @param target_addresses: If no errors, will contain a hashtable with keys the address and values
+ *   hashtables describing properties of the address.
+ */
+amxd_status_t gmap_ip_device_get_addresses(const char* key, amxc_var_t* target_addresses);
+
+/**
  *  set parameters of an address from a specific device
  */
 amxd_status_t gmap_ip_device_set_address(const char* key, uint32_t family, const char* address, const char* scope, const char* status_value, const char* address_source, bool reserved);

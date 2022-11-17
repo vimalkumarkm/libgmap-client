@@ -70,14 +70,22 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
 
-        cmocka_unit_test(test_gmap_add),
-        cmocka_unit_test(test_gmap_get),
-        cmocka_unit_test(test_gmap_set),
-        cmocka_unit_test(test_gmap_del),
-        cmocka_unit_test(test_ip_family),
-        cmocka_unit_test(test_ip_family_string2id),
-        cmocka_unit_test(test_ip_address_scope2string),
-        cmocka_unit_test(test_ip_addressScope),
+        cmocka_unit_test_setup_teardown(test_gmap_add, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adress__normalcase, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adress__ip_not_found, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adress__wrong_device, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adress__device_does_not_exist, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adress__ipv6, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adress__invalid_argument, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adresses__normalcase, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adresses__no_address, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_ip_device_get_adresses__invalid_argument, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_set, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_del, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_ip_family, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_ip_family_string2id, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_ip_address_scope2string, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
+        cmocka_unit_test_setup_teardown(test_ip_addressScope, test_gmap_ipaddress_setup, test_gmap_ipaddress_teardown),
     };
-    return cmocka_run_group_tests(tests, test_gmap_setup, NULL);
+    return cmocka_run_group_tests(tests, NULL, NULL);
 }
