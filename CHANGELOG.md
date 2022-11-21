@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2022-11-21(17:39:41 +0000)
+
+### Other
+
+- Add gmap_ip_device_get_addresses()
+
 ## Release v0.7.0 - 2022-11-07(11:38:04 +0000)
 
 ### Other

@@ -1,3 +1,9 @@
+libgmap-client (0.8.0) unstable; urgency=medium
+
+  * Add gmap_ip_device_get_addresses()
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 21 Nov 2022 17:39:41 +0000
+
 libgmap-client (0.7.0) unstable; urgency=medium
 
   * Add gmap_devices_findByIp
