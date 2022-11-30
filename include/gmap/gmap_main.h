@@ -72,6 +72,8 @@ extern "C"
 #include <amxd/amxd_dm.h>
 #include <amxb/amxb.h>
 
+void gmap_client_set_mib_server_dm(amxd_dm_t* dm);
+amxd_dm_t* gmap_client_get_mib_server_dm(void);
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx);
 amxb_bus_ctx_t* gmap_get_bus_ctx(void);
 int gmap_get_timeout(void);

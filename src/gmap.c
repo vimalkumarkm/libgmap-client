@@ -69,6 +69,15 @@ typedef struct _gmap_client {
 } gmap_client_t;
 
 static gmap_client_t client;
+static amxd_dm_t* gmap_server_dm = NULL;
+
+void gmap_client_set_mib_server_dm(amxd_dm_t* dm) {
+    gmap_server_dm = dm;
+}
+
+amxd_dm_t* gmap_client_get_mib_server_dm(void) {
+    return gmap_server_dm;
+}
 
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
     client.bus_ctx = bus_ctx;
