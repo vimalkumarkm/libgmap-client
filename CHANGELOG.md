@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.1 - 2022-11-30(10:41:10 +0000)
+
+### Other
+
+- [amx][gmap] mib-ip fails to load due to undefined symbol
+
 ## Release v0.8.0 - 2022-11-21(17:39:41 +0000)
 
 ### Other

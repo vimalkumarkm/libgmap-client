@@ -1,3 +1,9 @@
+libgmap-client (0.8.1) unstable; urgency=medium
+
+  * [amx][gmap] mib-ip fails to load due to undefined symbol
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 30 Nov 2022 10:41:10 +0000
+
 libgmap-client (0.8.0) unstable; urgency=medium
 
   * Add gmap_ip_device_get_addresses()
