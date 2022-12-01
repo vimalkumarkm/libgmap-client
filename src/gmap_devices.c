@@ -242,7 +242,7 @@ char* gmap_devices_findByIp(const char* ip) {
     amxc_string_init(&path, 0);
     when_null_trace(ip, exit, ERROR, "NULL");
 
-    ip_family = gmap_ip_family(ip) == AF_INET6 ? "IPv6Address" : "IPv4Address";
+    ip_family = gmap_ip_family_id_to_objname(gmap_ip_family(ip));
     status_expr = amxp_expr_buildf(&expression, "Address ^= '%s' and Status == '%s'", ip, GMAP_IP_STATUS_REACHABLE);
     when_failed_trace(status_expr, exit_expr, ERROR, "Failed to build expression");
     status_path = amxc_string_setf(&path, "Devices.Device.*.%s.[%s].^.^.", ip_family, amxp_expr_get_string(&expression));

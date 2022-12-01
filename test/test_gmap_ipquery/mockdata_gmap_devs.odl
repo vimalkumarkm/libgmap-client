@@ -1,0 +1,16 @@
+
+%populate {
+    object Devices.Device {
+        instance add("dev1") {
+            parameter Tags = "ipv4 ipv6 tag1 tagA tagB";
+        }
+        
+        instance add("dev2") {
+            parameter Tags = "ipv4 ipv6 tagA tag2 tagC";
+        }
+
+        instance add("dev_noip") {
+            parameter Tags = "tagA tagD";
+        }
+    }
+}

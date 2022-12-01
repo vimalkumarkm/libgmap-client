@@ -1,0 +1,16 @@
+
+%populate {
+    object Devices.Device {
+        object dev1 {
+            object IPv4Address {
+                instance add() {
+                    parameter Address = "192.168.1.11";
+                    parameter Status = "reachable";
+                    parameter Scope = "unknown";
+                    parameter AddressSource = "source5";
+                    parameter Reserved = true;
+                }
+            }
+        }
+    }
+}

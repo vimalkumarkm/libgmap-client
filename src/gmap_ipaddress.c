@@ -134,18 +134,11 @@ static amxd_status_t gmap_ip_device_createPath(const char* key, uint32_t family,
     const char* family_object_name = NULL;
     amxd_status_t status = amxd_status_unknown_error;
 
-    switch(family) {
-    case AF_INET:
-        family_object_name = "IPv4Address";
-        break;
-    case AF_INET6:
-        family_object_name = "IPv6Address";
-        break;
-    default:
+    family_object_name = gmap_ip_family_id_to_objname(family);
+    if(family_object_name == NULL) {
         SAH_TRACEZ_ERROR(ME, "Invalid family parameter is given");
         status = amxd_status_invalid_function_argument;
         goto exit;
-        break;
     }
 
     status = amxc_string_appendf(ret_path, "Devices.Device.%s.%s.", key, family_object_name);
@@ -482,6 +475,32 @@ uint32_t gmap_ip_family_string2id(const char* family) {
     }
 
     return id;
+}
+
+const char* gmap_ip_family_id2string(uint32_t family) {
+    if(family == AF_INET) {
+        return "ipv4";
+    } else if(family == AF_INET6) {
+        return "ipv6";
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Invalid IP family");
+        return NULL;
+    }
+}
+
+bool gmap_ip_family_is_valid(uint32_t family) {
+    return family == AF_INET || family == AF_INET6;
+}
+
+const char* gmap_ip_family_id_to_objname(uint32_t family) {
+    if(family == AF_INET) {
+        return "IPv4Address";
+    } else if(family == AF_INET6) {
+        return "IPv6Address";
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Invalid IP family");
+        return NULL;
+    }
 }
 
 const char* gmap_ip_address_scope2string(gmap_ip_address_scope_t scope) {

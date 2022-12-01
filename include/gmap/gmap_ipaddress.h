@@ -148,6 +148,27 @@ uint32_t gmap_ip_family(const char* ipaddress);
 uint32_t gmap_ip_family_string2id(const char* family);
 
 /**
+ *  give the ip family string representation ("ipv4", "ipv6") for the given ip family id.
+ */
+const char* gmap_ip_family_id2string(uint32_t family);
+
+/**
+ *  whether the given address family is a valid IP family.
+ *
+ * An address family that is not an IP address family (e.g. IPX (Internetwork Packet Exchange))
+ * is not considered a valid IP family.
+ */
+bool gmap_ip_family_is_valid(uint32_t family);
+
+/**
+ *  give the family template object name ("IPv4Address", "IPv6Address") for the given IP family
+ *
+ * @param family: @ref AF_INET or @ref AF_INET6.
+ * @return "IPv4Address" or "IPv6Address", or NULL on invalid argument.
+ */
+const char* gmap_ip_family_id_to_objname(uint32_t family);
+
+/**
  *  give a good name/string for a type of ip_address_scope
  */
 const char* gmap_ip_address_scope2string(gmap_ip_address_scope_t scope);

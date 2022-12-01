@@ -5,6 +5,8 @@ object Devices {
             %unique %key string Alias;
 
             string DiscoverySource;
+
+            %persistent ssv_string Tags;
             
             object IPv4Address[] {
                 string Address;

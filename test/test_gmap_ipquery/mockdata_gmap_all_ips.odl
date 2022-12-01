@@ -1,0 +1,59 @@
+
+%populate {
+    object Devices.Device {
+        object dev1 {
+            object IPv4Address {
+                instance add() {
+                    parameter Address = "192.168.1.11";
+                    parameter Status = "reachable";
+                    parameter Scope = "unknown";
+                    parameter AddressSource = "source5";
+                    parameter Reserved = true;
+                }
+            }
+
+            object IPv6Address {
+                instance add() {
+                    parameter Address = "fe80::a2b5:49ff:fe0a:1001";
+                    parameter Status = "reachable";
+                    parameter Scope = "link";
+                    parameter AddressSource = "source4";
+                }
+            }
+        }
+        
+        object dev2 {
+            object IPv4Address {
+                instance add() {
+                    parameter Address = "192.168.1.21";
+                    parameter Status = "not reachable";
+                    parameter Scope = "unknown";
+                    parameter AddressSource = "my addr source";
+                    parameter Reserved = true;
+                }
+                instance add() {
+                    parameter Address = "192.168.1.22";
+                    parameter Status = "reachable";
+                    parameter Scope = "global";
+                    parameter AddressSource = "addr source 2";
+                    parameter Reserved = false;
+                }
+            }
+
+            object IPv6Address {
+                instance add() {
+                    parameter Address = "fe80::a2b5:49ff:fe0a:2001";
+                    parameter Status = "reachable";
+                    parameter Scope = "link";
+                    parameter AddressSource = "source3";
+                }
+                instance add() {
+                    parameter Address = "fe80::a2b5:49ff:fe0a:2002";
+                    parameter Status = "not reachable";
+                    parameter Scope = "link";
+                    parameter AddressSource = "source4";
+                }
+            }
+        }
+    }
+}
