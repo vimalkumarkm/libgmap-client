@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.0 - 2022-12-01(08:49:05 +0000)
+
+### Other
+
+- Add IP query support
+
 ## Release v0.8.1 - 2022-11-30(10:41:10 +0000)
 
 ### Other
