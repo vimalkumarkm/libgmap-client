@@ -1,3 +1,9 @@
+libgmap-client (0.9.1) unstable; urgency=medium
+
+  * gMap Event handling
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 06 Dec 2022 13:06:30 +0000
+
 libgmap-client (0.9.0) unstable; urgency=medium
 
   * Add IP query support
