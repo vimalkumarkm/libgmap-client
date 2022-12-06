@@ -74,6 +74,7 @@ extern "C"
 #include <gmap/gmap_config.h>
 #include <gmap/gmap_query.h>
 #include <gmap/gmap_traverse.h>
+#include <gmap/gmap_event.h>
 
 #ifdef __cplusplus
 }

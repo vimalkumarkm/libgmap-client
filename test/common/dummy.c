@@ -72,6 +72,7 @@
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
 #include <amxd/amxd_path.h>
+#include <amxd/amxd_object_event.h>
 
 #include <amxo/amxo.h>
 
@@ -293,13 +294,44 @@ static amxd_status_t _closeQuery(amxd_object_t* object,
     return amxd_status;
 }
 
-static void test_init_dummy_fn_resolvers(amxo_parser_t* parser) {
+static amxd_status_t _notify(UNUSED amxd_object_t* object,
+                             UNUSED amxd_function_t* func,
+                             amxc_var_t* args,
+                             UNUSED amxc_var_t* ret) {
+    const char* key = GET_CHAR(args, "key");
+    uint32_t event_id = GET_UINT32(args, "id");
+    // const char* event_name = GET_CHAR(args, "name");
+    amxc_var_t* data = GET_ARG(args, "data");
+    amxc_var_t sig_data;
+    amxc_var_t* event_data = NULL;
+    amxd_object_t* device_obj = NULL;
+    assert_non_null(key);
+    assert_string_not_equal(key, "");
+    amxc_var_init(&sig_data);
+    amxc_var_set_type(&sig_data, AMXC_VAR_ID_HTABLE);
+    event_data = amxc_var_add_new_key(&sig_data, "Data");
+    amxc_var_copy(event_data, data);
+    amxc_var_add_key(uint32_t,
+                     (amxc_var_t*) &sig_data,
+                     "EventId", event_id);
+    amxc_var_add_key(cstring_t,
+                     (amxc_var_t*) &sig_data,
+                     "Key", key);
+    printf("emit gmap_event key:%s \n", key);
+    device_obj = amxd_dm_findf(dummy_dm, "Devices.Device.%s.", "dummy");
+    assert_non_null(device_obj);
+    amxd_object_emit_signal(device_obj, "gmap_event", &sig_data);
+    amxc_var_clean(&sig_data);
+    return amxd_status_ok;
+}
 
+static void test_init_dummy_fn_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "openQuery", AMXO_FUNC(_openQuery));
     amxo_resolver_ftab_add(parser, "closeQuery", AMXO_FUNC(_closeQuery));
     amxo_resolver_ftab_add(parser, "createDevice", AMXO_FUNC(_createDevice));
     amxo_resolver_ftab_add(parser, "destroyDevice", AMXO_FUNC(_destroyDevice));
     amxo_resolver_ftab_add(parser, "matchingDevices", AMXO_FUNC(_matchingDevices));
+    amxo_resolver_ftab_add(parser, "notify", AMXO_FUNC(_notify));
 }
 
 void test_init_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser) {

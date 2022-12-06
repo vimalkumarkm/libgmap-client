@@ -2,6 +2,8 @@ object Devices {
 
         object Device[] {
 
+            %persistent %read-only string Key;
+
             %unique %key string Alias;
 
             string DiscoverySource;
@@ -22,6 +24,8 @@ object Devices {
                 string Scope = "unknown";
                 string AddressSource;
             }
+           
+            event "gmap_event";
         }
 
         object Query[] {
@@ -44,4 +48,13 @@ object Devices {
         bool createDevice(%mandatory string key, string discovery_source, string tags, bool "persistent", string default_name, variant values);
 
         bool destroyDevice(%mandatory string key);
+
+        void notify(%mandatory string key, %mandatory uint32 id, string name, variant data); 
 }
+
+%populate {
+    object Devices.Device {
+        instance add(1, "dummy") {}
+    }
+}
+
