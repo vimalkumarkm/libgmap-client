@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.2 - 2022-12-16(08:41:07 +0000)
+
+### Other
+
+- [amx][gmap] Expose mdns information in gMap
+
 ## Release v0.9.1 - 2022-12-06(13:06:29 +0000)
 
 ### Other
