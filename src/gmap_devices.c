@@ -257,9 +257,9 @@ exit:
     amxc_string_clean(&path);
     amxc_var_clean(&ret);
 
-
     return dev_key;
 }
+
 
 bool gmap_devices_destroyDevice(const char* key) {
     int status = 0;

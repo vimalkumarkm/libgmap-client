@@ -96,6 +96,7 @@ bool gmap_devices_find(const char* expression,
                        amxc_var_t* ret);
 char* gmap_devices_findByMac(const char* mac);
 char* gmap_devices_findByIp(const char* ip);
+char* gmap_devices_findByService(const char* instance);
 bool gmap_devices_block(const char* key);
 bool gmap_devices_unblock(const char* key);
 bool gmap_devices_isBlocked(const char* key);
