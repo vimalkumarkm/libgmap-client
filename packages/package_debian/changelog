@@ -1,3 +1,9 @@
+libgmap-client (0.10.1) unstable; urgency=medium
+
+  * [amx][gmap] gmap_devices_findByIp function uses incorrect search paths
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Jan 2023 12:09:13 +0000
+
 libgmap-client (0.10.0) unstable; urgency=medium
 
   * [import-dbg] Disable import-dbg by default for all amxrt plugin

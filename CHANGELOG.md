@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.1 - 2023-01-05(12:09:12 +0000)
+
+### Other
+
+- [amx][gmap] gmap_devices_findByIp function uses incorrect search paths
+
 ## Release v0.10.0 - 2023-01-05(11:55:07 +0000)
 
 ### New
