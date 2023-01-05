@@ -503,6 +503,17 @@ const char* gmap_ip_family_id_to_objname(uint32_t family) {
     }
 }
 
+const char* gmap_ip_family_id_to_tag(uint32_t family) {
+    if(family == AF_INET) {
+        return "ipv4";
+    } else if(family == AF_INET6) {
+        return "ipv6";
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Invalid IP family");
+        return NULL;
+    }
+}
+
 const char* gmap_ip_address_scope2string(gmap_ip_address_scope_t scope) {
     if(scope <= scope_global) {
         return ip_address_scope_strs[scope];

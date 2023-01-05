@@ -230,32 +230,30 @@ exit:
 }
 
 char* gmap_devices_findByIp(const char* ip) {
+    const char* ip_tag = NULL;
     const char* ip_family = NULL;
-    amxc_var_t ret;
-    amxp_expr_t expression;
-    amxc_string_t path;
     const char* dev_key_const = NULL;
     char* dev_key = NULL;
-    amxp_expr_status_t status_expr = amxp_expr_status_unknown_error;
-    int status_path = -1;
+    amxc_var_t ret;
+    amxc_string_t path;
+
     amxc_var_init(&ret);
     amxc_string_init(&path, 0);
-    when_null_trace(ip, exit, ERROR, "NULL");
 
+    when_null_trace(ip, exit, ERROR, "NULL");
+    ip_tag = gmap_ip_family_id_to_tag(gmap_ip_family(ip));
     ip_family = gmap_ip_family_id_to_objname(gmap_ip_family(ip));
-    status_expr = amxp_expr_buildf(&expression, "Address ^= '%s' and Status == '%s'", ip, GMAP_IP_STATUS_REACHABLE);
-    when_failed_trace(status_expr, exit_expr, ERROR, "Failed to build expression");
-    status_path = amxc_string_setf(&path, "Devices.Device.*.%s.[%s].^.^.", ip_family, amxp_expr_get_string(&expression));
-    when_failed_trace(status_path, exit_expr, ERROR, "Failed to build path");
+
+    amxc_string_setf(&path, "Devices.Device.['%s' in Tags].%s.[Address ^= '%s' and Status == '%s'].^.^.", ip_tag, ip_family, ip, GMAP_IP_STATUS_REACHABLE);
+
     amxb_get(gmap_get_bus_ctx(), amxc_string_get(&path, 0), 0, &ret, gmap_get_timeout());
+
     dev_key_const = GETP_CHAR(amxc_var_get_index(GETI_ARG(&ret, 0), 0, AMXC_VAR_FLAG_DEFAULT), "Alias");
     dev_key = dev_key_const == NULL ? NULL : strdup(dev_key_const);
 
-exit_expr:
-    amxp_expr_clean(&expression);
 exit:
-    amxc_string_clean(&path);
     amxc_var_clean(&ret);
+    amxc_string_clean(&path);
 
     return dev_key;
 }

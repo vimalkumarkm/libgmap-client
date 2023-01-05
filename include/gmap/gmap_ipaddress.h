@@ -169,6 +169,14 @@ bool gmap_ip_family_is_valid(uint32_t family);
 const char* gmap_ip_family_id_to_objname(uint32_t family);
 
 /**
+ *  give the family tag name ("ipv4", "ipv6") for the given IP family
+ *
+ * @param family: @ref AF_INET or @ref AF_INET6.
+ * @return "ipv4" or "ipv6", or NULL on invalid argument.
+ */
+const char* gmap_ip_family_id_to_tag(uint32_t family);
+
+/**
  *  give a good name/string for a type of ip_address_scope
  */
 const char* gmap_ip_address_scope2string(gmap_ip_address_scope_t scope);

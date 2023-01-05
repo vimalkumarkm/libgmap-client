@@ -2,6 +2,7 @@
 
     object Devices.Device {
         instance add("dev1"){
+            parameter Tags = "ipv4 ipv6";
             object IPv4Address {
                 instance add(){
                     parameter Address = "192.168.1.1";
@@ -32,6 +33,7 @@
             }
         }
         instance add("dev2"){
+            parameter Tags = "ipv4 ipv6";
             object IPv4Address {
                 instance add(){
                     parameter Address = "192.168.1.1";
