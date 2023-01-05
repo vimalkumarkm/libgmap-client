@@ -1,3 +1,9 @@
+libgmap-client (0.10.0) unstable; urgency=medium
+
+  * [import-dbg] Disable import-dbg by default for all amxrt plugin
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Jan 2023 11:55:07 +0000
+
 libgmap-client (0.9.2) unstable; urgency=medium
 
   * [amx][gmap] Expose mdns information in gMap
