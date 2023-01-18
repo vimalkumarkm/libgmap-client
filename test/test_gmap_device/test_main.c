@@ -86,6 +86,10 @@ int main(void) {
 
         cmocka_unit_test(test_gmap_device_get),
         cmocka_unit_test(test_gmap_device_set),
+
+        cmocka_unit_test(test_gmap_get_first_parameter),
+        cmocka_unit_test(test_gmap_get_parameters),
+
     };
     return cmocka_run_group_tests(tests, test_gmap_setup, NULL);
 }

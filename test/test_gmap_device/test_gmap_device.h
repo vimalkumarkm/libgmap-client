@@ -97,6 +97,8 @@ void test_gmap_set_tag(void** state);
 void test_gmap_has_tag(void** state);
 void test_gmap_clear_tag(void** state);
 
+void test_gmap_get_first_parameter(UNUSED void** state);
+void test_gmap_get_parameters(UNUSED void** state);
 
 void test_gmap_set_alternative(void** state);
 void test_gmap_remove_alternative(void** state);
@@ -104,7 +106,6 @@ void test_gmap_is_alternative(void** state);
 
 void test_gmap_device_get(void** state);
 void test_gmap_device_set(void** state);
-
 
 void test_internal_traverse_mode_string_conversions(void** state);
 void test_gmap_device_key_object_prefix(void** state);

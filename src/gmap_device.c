@@ -580,9 +580,90 @@ amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_t
 
 exit:
     amxc_var_clean(&args);
+    amxc_var_delete(&ret);
     amxc_string_clean(&obj_path);
 
     return ret;
+}
+amxc_var_t* gmap_device_get_first_parameter(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode) {
+    int status = 0;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_t* content = NULL;
+    amxc_string_t obj_path;
+    const char* modestring = gmap_traverse_string(mode);
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    when_str_empty(key, exit);
+    when_str_empty(parameter, exit);
+
+    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "parameter", parameter);
+    amxc_var_add_key(cstring_t, &args, "expression", expression);
+    amxc_var_add_key(cstring_t, &args, "traverse", modestring);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       amxc_string_get(&obj_path, 0),
+                       "getFirstParameter",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+
+    if(status == amxd_status_ok) {
+        content = amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_COPY);
+    }
+
+exit:
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+    amxc_string_clean(&obj_path);
+
+    return content;
+}
+
+amxc_var_t* gmap_device_get_parameters(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode) {
+    int status = 0;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_var_t* content = NULL;
+    amxc_string_t obj_path;
+    const char* modestring = gmap_traverse_string(mode);
+
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    when_str_empty(key, exit);
+    when_str_empty(parameter, exit);
+
+    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "parameter", parameter);
+    amxc_var_add_key(cstring_t, &args, "expression", expression);
+    amxc_var_add_key(cstring_t, &args, "traverse", modestring);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       amxc_string_get(&obj_path, 0),
+                       "getParameters",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+
+    if(status == amxd_status_ok) {
+        content = amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_COPY);
+    }
+
+exit:
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+    amxc_string_clean(&obj_path);
+
+    return content;
 }
 
 int32_t gmap_add_instance(const char* key, const char* path, amxc_var_t* values) {
