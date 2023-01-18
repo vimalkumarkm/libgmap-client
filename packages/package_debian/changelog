@@ -1,3 +1,9 @@
+libgmap-client (0.11.0) unstable; urgency=medium
+
+  * gMap server: getParameters, getFirstParameter RPC
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 18 Jan 2023 16:17:03 +0000
+
 libgmap-client (0.10.1) unstable; urgency=medium
 
   * [amx][gmap] gmap_devices_findByIp function uses incorrect search paths

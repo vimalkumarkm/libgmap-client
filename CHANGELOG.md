@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.0 - 2023-01-18(16:17:03 +0000)
+
+### Other
+
+- gMap server: getParameters, getFirstParameter RPC
+
 ## Release v0.10.1 - 2023-01-05(12:09:12 +0000)
 
 ### Other
