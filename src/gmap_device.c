@@ -145,6 +145,10 @@ bool gmap_device_removeName(const char* key,
         retval = amxc_var_dyncast(bool, &ret);
     }
 exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxc_string_clean(&obj_path);
+
     return retval;
 }
 
