@@ -1,3 +1,9 @@
+libgmap-client (0.11.1) unstable; urgency=medium
+
+  * [amx][gmap] Expose mdns information in gMap
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 19 Jan 2023 14:45:44 +0000
+
 libgmap-client (0.11.0) unstable; urgency=medium
 
   * gMap server: getParameters, getFirstParameter RPC
