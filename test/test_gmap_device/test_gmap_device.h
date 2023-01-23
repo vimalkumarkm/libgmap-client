@@ -91,6 +91,7 @@ int test_gmap_setup(void** state);
 
 void test_gmap_set_type(void** state);
 void test_gmap_set_name(void** state);
+void test_gmap_remove_name(void** state);
 void test_gmap_set_active(void** state);
 
 void test_gmap_set_tag(void** state);
