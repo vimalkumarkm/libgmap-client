@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.0 - 2023-02-23(10:03:38 +0000)
+
+### Breaking
+
+- Adapt to new setActive API with source and priority
+
 ## Release v0.11.3 - 2023-02-16(11:36:05 +0000)
 
 ### Other
