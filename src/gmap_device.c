@@ -195,7 +195,9 @@ exit:
 }
 
 bool gmap_device_setActive(const char* key,
-                           bool active) {
+                           bool active,
+                           const char* source,
+                           uint32_t priority) {
     int status = 0;
     bool retval = true;
     amxc_var_t args;
@@ -207,10 +209,13 @@ bool gmap_device_setActive(const char* key,
     amxc_string_init(&obj_path, 0);
 
     when_str_empty_status(key, exit, retval = false);
+    when_str_empty_status(source, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(bool, &args, "active", active);
+    amxc_var_add_key(cstring_t, &args, "source", source);
+    amxc_var_add_key(uint32_t, &args, "priority", priority);
 
     status = amxb_call(gmap_get_bus_ctx(),
                        amxc_string_get(&obj_path, 0),

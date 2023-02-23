@@ -153,7 +153,9 @@ bool gmap_device_setName(const char* key,
                          const char* source);
 
 bool gmap_device_setActive(const char* key,
-                           bool active);
+                           bool active,
+                           const char* source,
+                           uint32_t priority);
 
 /**
  * To be able to use any key for a device, we need to change non complient object names to complient object names

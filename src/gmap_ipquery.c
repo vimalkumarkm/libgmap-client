@@ -86,7 +86,7 @@ static char* s_dev_key_of_path(const char* path_part1, const char* path_part2) {
     amxc_string_init(&alias_path, 0);
     amxc_var_init(&ret);
 
-    status = amxc_string_setf(&alias_path, "%s%s", path_part1, path_part2); // WTODO unit test
+    status = amxc_string_setf(&alias_path, "%s%s", path_part1, path_part2);
     when_failed_trace(status, exit, ERROR, "Error building path to fetch device key");
     status = amxb_get(gmap_get_bus_ctx(), amxc_string_get(&alias_path, 0), 0, &ret, gmap_get_timeout());
     when_failed_trace(status, exit, ERROR, "Error on amxb_get() %s %s Alias", path_part1, path_part2);

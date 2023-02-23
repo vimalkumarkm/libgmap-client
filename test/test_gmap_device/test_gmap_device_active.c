@@ -70,14 +70,16 @@ void test_gmap_set_active(UNUSED void** state) {
     expect_value_count(__wrap_amxb_call, timeout, 5, 3);
 
     will_return(__wrap_amxb_call, 0);
-    assert_true(gmap_device_setActive("myDevice", true));
+    assert_true(gmap_device_setActive("myDevice", true, "mysource", 42));
 
     will_return(__wrap_amxb_call, 0);
-    assert_true(gmap_device_setActive("myDevice", false));
+    assert_true(gmap_device_setActive("myDevice", false, "othersource", 100));
 
     will_return(__wrap_amxb_call, 1);
-    assert_false(gmap_device_setActive("myDevice", true));
+    assert_false(gmap_device_setActive("myDevice", true, "src", 100));
 
-    assert_false(gmap_device_setActive("", true));
-    assert_false(gmap_device_setActive(NULL, true));
+    assert_false(gmap_device_setActive("", true, "src", 100));
+    assert_false(gmap_device_setActive(NULL, true, "src", 100));
+    assert_false(gmap_device_setActive("mydevice", true, NULL, 100));
+    assert_false(gmap_device_setActive("myDevice", true, "", 100));
 }
