@@ -1,3 +1,9 @@
+libgmap-client (1.1.0) unstable; urgency=medium
+
+  * gmap config event handling: server and client side
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 12:04:15 +0000
+
 libgmap-client (1.0.0) unstable; urgency=medium
 
   * Adapt to new setActive API with source and priority

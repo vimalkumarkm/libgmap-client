@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.0 - 2023-03-09(12:04:15 +0000)
+
+### Other
+
+- gmap config event handling: server and client side
+
 ## Release v1.0.0 - 2023-02-23(10:03:38 +0000)
 
 ### Breaking
