@@ -1,4 +1,12 @@
 object Devices {
+        object Config {
+            object global {
+                uint32 test_param = 0; 
+            }
+            object local {
+                uint32 test_param = 0; 
+            }
+        }
 
         object Device[] {
 

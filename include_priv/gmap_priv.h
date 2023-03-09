@@ -85,7 +85,10 @@ extern "C"
 amxc_llist_t* gmap_get_client_queries(void);
 
 amxc_llist_t* gmap_get_client_event_handlers(void);
+amxc_llist_t* gmap_get_client_config_event_handlers(void);
 bool gmap_event_already_subscribed(void);
+bool gmap_config_event_already_subscribed(void);
+void gmap_config_event_set_subscribed(bool subscribe);
 void gmap_event_set_subscribed(bool subscribe);
 
 #ifdef __cplusplus

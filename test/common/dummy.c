@@ -102,7 +102,9 @@ static amxc_htable_t* devices = NULL;
 
 void handle_events(void) {
     while(amxp_signal_read() == 0) {
+        printf(".");
     }
+    printf("\n");
 }
 
 static amxd_status_t _dummy_bool(UNUSED amxd_object_t* object,

@@ -58,8 +58,17 @@
 **
 ****************************************************************************/
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
+
 #include <gmap/gmap_config.h>
+#include <gmap/gmap_event.h>
 #include <gmap/gmap_main.h>
+#include "gmap_priv.h"
+
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp_signal.h>
@@ -67,7 +76,14 @@
 #include <amxd/amxd_dm.h>
 #include <amxb/amxb.h>
 
-#include "gmap_priv.h"
+#define CONFIG_PATH "Devices.Config."
+#define ME "libgmap"
+
+typedef struct _gmap_config_event_handler_t {
+    amxc_llist_it_t it;
+    const char* module;
+    gmap_config_event_handler_fn_t fn;
+} gmap_config_event_handler_t;
 
 bool gmap_config_create(const char* module) {
     int status = 0;
@@ -243,4 +259,197 @@ exit:
     amxc_var_clean(&ret);
 
     return retval;
+}
+
+static void gmap_config_event_execute_handlers(UNUSED const char* const sig_name,
+                                               const amxc_var_t* const data,
+                                               UNUSED void* const priv) {
+    gmap_config_event_handler_t* handler = NULL;
+    char* path = strdup(GET_CHAR(data, "object"));
+    char* rel_path = path + strlen(CONFIG_PATH);
+    char* module = strtok(rel_path, ".");
+
+    when_str_empty(strstr(path, CONFIG_PATH), exit);
+
+    amxc_llist_for_each(it, gmap_get_client_config_event_handlers()) {
+        handler = amxc_container_of(it, gmap_config_event_handler_t, it);
+        if(handler && (handler->fn) && (strcmp(handler->module, module) == 0)) {
+            SAH_TRACEZ_INFO(ME, "event handler found");
+            amxc_var_t* param_values = amxc_var_get_key(data, "parameters", AMXC_VAR_FLAG_DEFAULT);
+            handler->fn(module, param_values);
+        }
+        handler = NULL;
+    }
+
+exit:
+    free(path);
+    return;
+}
+
+static bool gmap_config_event_subscribe(void) {
+    int ret = -1;
+    amxc_string_t object;
+    amxc_string_t expr;
+
+    SAH_TRACEZ_INFO(ME, "gmap event subscribe");
+
+    amxc_string_init(&object, 0);
+    amxc_string_setf(&object, CONFIG_PATH);
+
+    amxc_string_init(&expr, 0);
+    amxc_string_setf(&expr, "notification in ['dm:instance-added', 'dm:instance-removed', 'dm:object-changed']");
+
+    SAH_TRACEZ_INFO(ME, "object: %s, expr: %s", amxc_string_get(&object, 0), amxc_string_get(&expr, 0));
+
+    ret = amxb_subscribe(gmap_get_bus_ctx(),
+                         amxc_string_get(&object, 0),
+                         amxc_string_get(&expr, 0),
+                         gmap_config_event_execute_handlers,
+                         NULL);
+    when_failed_trace(ret, exit, ERROR, "Call gmap_event subscribe failed");
+
+    gmap_config_event_set_subscribed(true);
+exit:
+    amxc_string_clean(&expr);
+    amxc_string_clean(&object);
+    return (ret == 0) ? true : false;
+}
+
+static bool gmap_config_event_unsubscribe(void) {
+    amxc_string_t object;
+    int ret = -1;
+    amxc_string_init(&object, 0);
+    amxc_string_setf(&object, CONFIG_PATH);
+    SAH_TRACEZ_INFO(ME, "unsubscribe gmap_event");
+    ret = amxb_unsubscribe(gmap_get_bus_ctx(),
+                           amxc_string_get(&object, 0),
+                           gmap_config_event_execute_handlers,
+                           NULL);
+    if(ret) {
+        SAH_TRACEZ_NOTICE(ME, "Call gmap_event event unsubscribe failed");
+    }
+    amxc_string_clean(&object);
+    gmap_config_event_set_subscribed(false);
+    return true;
+}
+
+static bool gmap_config_event_addHandlerHelper(const char* module, gmap_config_event_handler_fn_t fn) {
+    bool ok = false;
+
+    /* search the list of event handlers and check if the same event handler is already
+       set for the specified event
+     */
+    gmap_config_event_handler_t* handler = NULL;
+    amxc_llist_for_each(it, gmap_get_client_config_event_handlers()) {
+        handler = amxc_container_of(it, gmap_config_event_handler_t, it);
+        if(handler && (handler->fn == fn) && (strcmp(handler->module, module) == 0)) {
+            SAH_TRACEZ_NOTICE(ME, "same event handler for same event already configured");
+            break;
+        }
+        handler = NULL;
+    }
+
+    if(handler) {
+        /* handler was already added, do nothing but return true. */
+        ok = true;
+        goto exit;
+    }
+
+    /* allocate memory to store the function pointer and event handler */
+    handler = calloc(1, sizeof(gmap_config_event_handler_t));
+    when_null_trace(handler, exit, ERROR, "Failed to allocate memory to store handler function");
+
+    SAH_TRACEZ_INFO(ME, "Adding event handler for module = %s (function = %p)", module, fn);
+    handler->fn = fn;
+    handler->module = module;
+    amxc_llist_append(gmap_get_client_config_event_handlers(), &handler->it);
+    ok = true;
+exit:
+    return ok;
+}
+
+static bool gmap_config_event_removeHandlerHelper(const char* module, gmap_config_event_handler_fn_t fn) {
+    bool ok = false;
+
+    /* search the list of event handlers and check if the event handler was set for the specified event */
+    gmap_config_event_handler_t* handler = NULL;
+    amxc_llist_for_each(it, gmap_get_client_config_event_handlers()) {
+        handler = amxc_container_of(it, gmap_config_event_handler_t, it);
+        if(handler && (handler->fn == fn) && (handler->module == module)) {
+            break;
+        }
+        handler = NULL;
+    }
+
+    if(!handler) {
+        /* handler was not set for the event, set return value to true and leave */
+        ok = true;
+        goto exit;
+    }
+    /* remove event handler from the list and free up the memory */
+    SAH_TRACEZ_INFO(ME, "Removing event handler for module = %s (function = %p)", module, fn);
+    amxc_llist_it_take(&handler->it);
+    free(handler);
+    ok = true;
+exit:
+    return ok;
+}
+
+/**
+   @ingroup gmap_config
+   @brief
+   Adds a config changed handler for the given configuration.
+
+   Multiple changed handlers can be set on the same configuration.
+   The same changed handler can be set on multiple configurations.
+   The same changed handler can only be set once on a configuration.
+
+   @warning
+   Modules that call to this function must have a matching call to @ref gmap_config_removeHandler.
+   Failing to do so could lead to crashes whenever the module is unloaded from memory.
+
+   @param module name of the configuration
+   @param fn changed handler function
+
+   @return
+   true when the changed handler was set, false when setting the changed handler failed
+ */
+bool gmap_config_event_addHandler(const char* module, gmap_config_event_handler_fn_t fn) {
+    bool ok = false;
+    when_null(fn, exit);
+
+    ok = gmap_config_event_addHandlerHelper(module, fn);
+    when_false_trace(ok, exit, ERROR, "can not add handler for module: %s", module);
+    if(!gmap_config_event_already_subscribed()) {
+        ok = gmap_config_event_subscribe();
+        if(!ok) {
+            gmap_config_event_removeHandlerHelper(module, fn);
+        }
+    }
+exit:
+    return ok;
+}
+
+/**
+   @ingroup gmap_config
+   @brief
+   Removes an event handler for the given event.
+
+   Removes a previously added event handler (see @ref gmap_config_event_addHandler) for the specified event id.
+   If the event handler was not added, nothing is done .
+
+   @param module name of the configuration
+   @param fn event handler function
+
+   @return
+   true when the event handler was removed (or not set before), false when removing the event handler failed
+ */
+bool gmap_config_event_removeHandler(const char* module, gmap_config_event_handler_fn_t fn) {
+    when_null(fn, exit);
+    gmap_config_event_removeHandlerHelper(module, fn);
+    if(amxc_llist_is_empty(gmap_get_client_config_event_handlers())) {
+        gmap_config_event_unsubscribe();
+    }
+exit:
+    return true;
 }

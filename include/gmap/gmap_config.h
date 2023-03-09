@@ -75,6 +75,8 @@ extern "C"
 #include <stdbool.h>
 #include <amxc/amxc.h>
 
+typedef void (* gmap_config_event_handler_fn_t) (const char* module, const amxc_var_t* params);
+
 bool gmap_config_create(const char* module);
 bool gmap_config_set(const char* module,
                      const char* option,
@@ -83,6 +85,9 @@ amxc_var_t* gmap_config_get(const char* module,
                             const char* option);
 bool gmap_config_save(const char* module);
 bool gmap_config_load(const char* module);
+
+bool gmap_config_event_addHandler(const char* module, gmap_config_event_handler_fn_t fn);
+bool gmap_config_event_removeHandler(const char* module, gmap_config_event_handler_fn_t fn);
 
 
 #ifdef __cplusplus
