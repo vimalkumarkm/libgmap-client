@@ -68,6 +68,10 @@ extern "C"
 
 #include <stdbool.h>
 #include <amxc/amxc.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+#include <amxd/amxd_dm.h>
+
 #include "gmap_common_types.h"
 
 #if !defined(USE_DOXYGEN)
@@ -111,6 +115,13 @@ extern "C"
 
 /**
    @brief
+   Notification id used when a function call is set
+ */
+
+#define GMAP_DEVICE_FUNCTION_CALL                120
+
+/**
+   @brief
    Notification name used when a device name is changed.
 
    When the selected name of a device is changed a notification is send to the client(s) using this as the notification name.
@@ -141,6 +152,18 @@ extern "C"
  */
 #define GMAP_DEVICE_SUB_NAME_CHANGED_TEXT            "device_sub_name_changed"
 
+/**
+   @brief
+   Notification name used when a function call is set
+ */
+
+#define GMAP_DEVICE_FUNCTION_CALL_STR            "function_call"
+
+
+typedef amxd_status_t (* gmap_function_handler_t) (amxc_var_t* device,
+                                                   amxc_var_t* args,
+                                                   amxc_var_t* ret,
+                                                   uint64_t id);
 
 bool gmap_device_setType(const char* key,
                          const char* type,
@@ -182,6 +205,13 @@ bool gmap_device_hasTag(const char* key, const char* tags, const char* expressio
 
 amxc_var_t* gmap_device_get(const char* key, uint32_t flags);
 bool gmap_device_set(const char* key, amxc_var_t* values);
+
+bool gmap_device_is_function_implemented(const char* key, const char* sub_object, const char* function);
+bool gmap_device_set_function(const char* key, const char* sub_object, const char* function, const char* module, gmap_function_handler_t fn, amxc_var_t* data);
+bool gmap_device_remove_function(const char* key, const char* sub_object, const char* function);
+void gmap_device_function_done(uint64_t id, amxd_status_t state, amxc_var_t* retval);
+void gmap_device_removeFunctionsModule(const char* module);
+void gmap_device_removeFunctions(const char* key);
 
 bool gmap_device_setAlternative(const char* master, const char* alternative);
 bool gmap_device_removeAlternative(const char* master, const char* alternative);

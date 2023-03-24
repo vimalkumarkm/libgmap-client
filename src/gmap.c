@@ -67,6 +67,7 @@ typedef struct _gmap_client {
     amxc_llist_t queries;
     amxc_llist_t event_handlers;
     amxc_llist_t config_event_handlers;
+    amxc_llist_t device_functions;
     bool gmap_event_subscribed;
     bool gmap_config_event_subscribed;
     int timeout;
@@ -86,8 +87,10 @@ amxd_dm_t* gmap_client_get_mib_server_dm(void) {
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
     client.bus_ctx = bus_ctx;
     client.timeout = 5;
+    client.gmap_event_subscribed = false;
     amxc_llist_init(&client.queries);
     amxc_llist_init(&client.event_handlers);
+    amxc_llist_init(&client.device_functions);
 }
 
 amxb_bus_ctx_t* gmap_get_bus_ctx(void) {
@@ -125,3 +128,7 @@ void gmap_event_set_subscribed(bool subscribe) {
 void gmap_config_event_set_subscribed(bool subscribe) {
     client.gmap_config_event_subscribed = subscribe;
 }
+amxc_llist_t* gmap_get_client_device_functions(void) {
+    return &(client.device_functions);
+}
+

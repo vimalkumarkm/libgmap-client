@@ -91,6 +91,8 @@ bool gmap_config_event_already_subscribed(void);
 void gmap_config_event_set_subscribed(bool subscribe);
 void gmap_event_set_subscribed(bool subscribe);
 
+amxc_llist_t* gmap_get_client_device_functions(void);
+
 #ifdef __cplusplus
 }
 #endif

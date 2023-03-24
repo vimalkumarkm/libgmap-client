@@ -327,6 +327,38 @@ static amxd_status_t _notify(UNUSED amxd_object_t* object,
     return amxd_status_ok;
 }
 
+static amxd_status_t _setFunction(UNUSED amxd_object_t* object,
+                                  UNUSED amxd_function_t* func,
+                                  UNUSED amxc_var_t* args,
+                                  amxc_var_t* ret) {
+    amxc_var_set(bool, ret, true);
+    return amxd_status_ok;
+}
+
+static amxd_status_t _removeFunction(UNUSED amxd_object_t* object,
+                                     UNUSED amxd_function_t* func,
+                                     UNUSED amxc_var_t* args,
+                                     amxc_var_t* ret) {
+    amxc_var_set(bool, ret, true);
+    return amxd_status_ok;
+}
+
+static amxd_status_t _isImplemented(UNUSED amxd_object_t* object,
+                                    UNUSED amxd_function_t* func,
+                                    UNUSED amxc_var_t* args,
+                                    amxc_var_t* ret) {
+    amxc_var_set(bool, ret, true);
+    return amxd_status_ok;
+}
+
+static amxd_status_t _csiFinished(UNUSED amxd_object_t* object,
+                                  UNUSED amxd_function_t* func,
+                                  UNUSED amxc_var_t* args,
+                                  UNUSED amxc_var_t* ret) {
+    return amxd_status_ok;
+}
+
+
 static void test_init_dummy_fn_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "openQuery", AMXO_FUNC(_openQuery));
     amxo_resolver_ftab_add(parser, "closeQuery", AMXO_FUNC(_closeQuery));
@@ -334,6 +366,10 @@ static void test_init_dummy_fn_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "destroyDevice", AMXO_FUNC(_destroyDevice));
     amxo_resolver_ftab_add(parser, "matchingDevices", AMXO_FUNC(_matchingDevices));
     amxo_resolver_ftab_add(parser, "notify", AMXO_FUNC(_notify));
+    amxo_resolver_ftab_add(parser, "setFunction", AMXO_FUNC(_setFunction));
+    amxo_resolver_ftab_add(parser, "removeFunction", AMXO_FUNC(_removeFunction));
+    amxo_resolver_ftab_add(parser, "isImplemented", AMXO_FUNC(_isImplemented));
+    amxo_resolver_ftab_add(parser, "csiFinished", AMXO_FUNC(_csiFinished));
 }
 
 void test_init_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser) {

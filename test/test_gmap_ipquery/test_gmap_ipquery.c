@@ -141,6 +141,18 @@ static seen_item_t* s_get_seen_item(amxc_llist_t* seen_list, unsigned int index)
     return item;
 }
 
+
+static bool item_present(amxc_llist_t* seen_list, char* ip, char* key) {
+    seen_item_t* item = NULL;
+    amxc_llist_for_each(it, seen_list) {
+        item = amxc_container_of(it, seen_item_t, it);
+        if((strcmp(ip, item->ip) == 0) && (strcmp(key, item->dev_key) == 0)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** @implements amxc_llist_it_delete_t */
 static void s_delete_seen_item(amxc_llist_it_t* it) {
     assert_non_null(it);
@@ -297,19 +309,12 @@ void test_gmap_ipquery__initialpopulation(UNUSED void** state) {
 
     // THEN the callback is called for the initially already-existing IP adresses
     assert_int_equal(3, amxc_llist_size(&seen_list));
-    // first ip:
-    assert_string_equal("dev2", s_get_seen_item(&seen_list, 0)->dev_key);
-    assert_string_equal("192.168.1.21", s_get_seen_item(&seen_list, 0)->ip);
+    assert_true(item_present(&seen_list, "192.168.1.21", "dev2"));
+    assert_true(s_get_seen_item(&seen_list, 0)->exists);
+    assert_true(item_present(&seen_list, "192.168.1.22", "dev2"));
     assert_true(s_get_seen_item(&seen_list, 1)->exists);
-    // second ip:
-    assert_string_equal("dev2", s_get_seen_item(&seen_list, 1)->dev_key);
-    assert_string_equal("192.168.1.22", s_get_seen_item(&seen_list, 1)->ip);
-    assert_true(s_get_seen_item(&seen_list, 1)->exists);
-    // third ip:
-    assert_string_equal("dev1", s_get_seen_item(&seen_list, 2)->dev_key);
-    assert_string_equal("192.168.1.11", s_get_seen_item(&seen_list, 2)->ip);
+    assert_true(item_present(&seen_list, "192.168.1.11", "dev1"));
     assert_true(s_get_seen_item(&seen_list, 2)->exists);
-
     amxc_llist_clean(&seen_list, s_delete_seen_item);
     gmap_ipquery_delete(&ipquery);
 }

@@ -32,6 +32,10 @@ object Devices {
                 string Scope = "unknown";
                 string AddressSource;
             }
+
+            bool setFunction(%mandatory string function, string subObject, string module, variant data); 
+            bool removeFunction(%mandatory string function, string subObject);
+            bool isImplemented(%mandatory string function, string subObject);           
            
             event "gmap_event";
         }
@@ -58,11 +62,14 @@ object Devices {
         bool destroyDevice(%mandatory string key);
 
         void notify(%mandatory string key, %mandatory uint32 id, string name, variant data); 
+
+        bool csiFinished(%mandatory uint64 ID, %mandatory uint32 status, variant retval); 
 }
 
 %populate {
     object Devices.Device {
         instance add(1, "dummy") {}
+        instance add(2, "dummy1") {}
     }
 }
 
