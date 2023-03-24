@@ -217,6 +217,9 @@ bool gmap_device_setAlternative(const char* master, const char* alternative);
 bool gmap_device_removeAlternative(const char* master, const char* alternative);
 bool gmap_device_isAlternative(const char* master, const char* alternative);
 
+bool gmap_device_add_action(const char* key, const char* function_name, char* action_name);
+bool gmap_device_remove_action(const char* key, const char* function_name, char* action_name);
+
 amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_traverse_mode_t mode, const char* flags);
 amxc_var_t* gmap_device_get_first_parameter(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode);
 amxc_var_t* gmap_device_get_parameters(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode);

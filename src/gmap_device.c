@@ -63,6 +63,8 @@
 #include <gmap/gmap_main.h>
 #include <gmap/gmap_traverse.h>
 #include <gmap/gmap_devices_flags.h>
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp_signal.h>
@@ -71,6 +73,9 @@
 #include <amxb/amxb.h>
 
 #include "gmap_priv.h"
+
+#define ME "libgmap"
+
 
 bool gmap_device_setType(const char* key,
                          const char* type,
@@ -555,6 +560,82 @@ exit:
 
 }
 
+bool gmap_device_add_action(const char* key, const char* function_name, char* action_name) {
+    int status = amxd_status_invalid_function_argument;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_string_t obj_path;
+
+    when_str_empty(key, exit);
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "function", function_name);
+    amxc_var_add_key(cstring_t, &args, "name", action_name);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       amxc_string_get(&obj_path, 0),
+                       "addAction",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+
+    if(status != 0) {
+        SAH_TRACEZ_ERROR(ME, "Call to addAction failed with error code %d", status);
+    }
+
+exit:
+    if(status != amxd_status_invalid_function_argument) {
+        amxc_var_clean(&args);
+    }
+    amxc_var_clean(&ret);
+    amxc_string_clean(&obj_path);
+
+    return amxd_status_ok == status;
+}
+
+bool gmap_device_remove_action(const char* key, const char* function_name, char* action_name) {
+    int status = 0;
+    amxc_var_t args;
+    amxc_var_t ret;
+    amxc_string_t obj_path;
+
+    when_str_empty(key, exit);
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "function", function_name);
+    amxc_var_add_key(cstring_t, &args, "name", action_name);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       amxc_string_get(&obj_path, 0),
+                       "removeAction",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+
+    if(status != 0) {
+        SAH_TRACEZ_ERROR(ME, "Call to removeAction failed with error code %d", status);
+    }
+
+exit:
+    if(status != amxd_status_invalid_function_argument) {
+        amxc_var_clean(&args);
+    }
+    amxc_var_clean(&ret);
+    amxc_string_clean(&obj_path);
+
+    return amxd_status_ok == status;
+}
+
 amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_traverse_mode_t mode, const char* flags) {
     int status = 0;
     amxc_var_t args;
@@ -594,6 +675,7 @@ exit:
 
     return ret;
 }
+
 amxc_var_t* gmap_device_get_first_parameter(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode) {
     int status = 0;
     amxc_var_t args;

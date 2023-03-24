@@ -111,5 +111,7 @@ void test_gmap_device_set(void** state);
 void test_internal_traverse_mode_string_conversions(void** state);
 void test_gmap_device_key_object_prefix(void** state);
 
+void test_gmap_add_action(void** state);
+void test_gmap_remove_action(void** state);
 
 #endif // __TEST_GMAP_DEVICE_H__

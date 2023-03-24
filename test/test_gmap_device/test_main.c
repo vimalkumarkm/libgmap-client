@@ -91,6 +91,9 @@ int main(void) {
         cmocka_unit_test(test_gmap_get_first_parameter),
         cmocka_unit_test(test_gmap_get_parameters),
 
+        cmocka_unit_test(test_gmap_add_action),
+        cmocka_unit_test(test_gmap_remove_action),
+
     };
     return cmocka_run_group_tests(tests, test_gmap_setup, NULL);
 }
