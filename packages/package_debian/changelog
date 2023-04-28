@@ -1,3 +1,9 @@
+libgmap-client (1.4.0) unstable; urgency=medium
+
+  * [gmap][UPNPDiscovery] Add UPNP support in gMap
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 28 Apr 2023 11:53:58 +0000
+
 libgmap-client (1.3.0) unstable; urgency=medium
 
   * gMap server: action RPCs
