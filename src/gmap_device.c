@@ -639,14 +639,15 @@ exit:
 amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_traverse_mode_t mode, const char* flags) {
     int status = 0;
     amxc_var_t args;
-    amxc_var_t* ret = NULL;
+    amxc_var_t ret;
+    amxc_var_t* content = NULL;
     amxc_string_t obj_path;
     const char* modestring = gmap_traverse_string(mode);
 
     when_str_empty(key, exit);
 
     amxc_var_init(&args);
-    amxc_var_new(&ret);
+    amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
@@ -659,21 +660,20 @@ amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_t
                        amxc_string_get(&obj_path, 0),
                        "topology",
                        &args,
-                       ret,
+                       &ret,
                        gmap_get_timeout());
 
-    if(status != amxd_status_ok) {
-        amxc_var_delete(&ret);
-        ret = NULL;
+    if(status == amxd_status_ok) {
+        content = amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_DEFAULT);
+        amxc_var_take_it(content);
     }
 
-
 exit:
+    amxc_var_clean(&ret);
     amxc_var_clean(&args);
-    amxc_var_delete(&ret);
     amxc_string_clean(&obj_path);
 
-    return ret;
+    return content;
 }
 
 amxc_var_t* gmap_device_get_first_parameter(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode) {
