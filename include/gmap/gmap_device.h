@@ -226,6 +226,8 @@ amxc_var_t* gmap_device_get_parameters(const char* key, const char* parameter, c
 
 int32_t gmap_add_instance(const char* key, const char* path, amxc_var_t* values);
 int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index);
+int32_t gmap_get_subobject_instance(const char* key, const char* path, amxc_var_t* ret);
+int32_t gmap_set_subobject_instance(const char* key, const char* path, amxc_var_t* values);
 
 #ifdef __cplusplus
 }

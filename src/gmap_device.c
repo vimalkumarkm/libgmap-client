@@ -767,7 +767,7 @@ int32_t gmap_add_instance(const char* key, const char* path, amxc_var_t* values)
     amxc_string_init(&device_path, 0);
 
     amxc_string_appendf(&device_path,
-                        "Devices.Device.%s.%s",
+                        "Devices.Device.%s.%s.",
                         key, path);
 
     status = amxb_add(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), 0, NULL, values, &ret, gmap_get_timeout());
@@ -791,7 +791,7 @@ int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index) 
     amxc_string_init(&device_path, 0);
 
     amxc_string_appendf(&device_path,
-                        "Devices.Device.%s.%s",
+                        "Devices.Device.%s.%s.",
                         key, path);
 
     status = amxb_del(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), index, NULL, &ret, gmap_get_timeout());
@@ -800,4 +800,46 @@ int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index) 
     amxc_string_clean(&device_path);
 
     return status;
+}
+
+int32_t gmap_get_subobject_instance(const char* key, const char* path, amxc_var_t* ret) {
+    int status = 0;
+    amxc_string_t device_path;
+
+    amxc_string_init(&device_path, 0);
+
+    amxc_string_appendf(&device_path,
+                        "Devices.Device.%s.%s.",
+                        key, path);
+
+    status = amxb_get(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), 1, ret, gmap_get_timeout());
+
+    amxc_string_clean(&device_path);
+
+    return status;
+}
+
+int32_t gmap_set_subobject_instance(const char* key, const char* path, amxc_var_t* values) {
+    int32_t index = 0;
+    int status = 0;
+    amxc_var_t ret;
+    amxc_string_t device_path;
+
+    amxc_var_init(&ret);
+    amxc_string_init(&device_path, 0);
+
+    amxc_string_appendf(&device_path,
+                        "Devices.Device.%s.%s.",
+                        key, path);
+
+    status = amxb_set(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), values, &ret, gmap_get_timeout());
+
+    if(status == 0) {
+        index = GETP_INT32(&ret, "0.index");
+    }
+
+    amxc_var_clean(&ret);
+    amxc_string_clean(&device_path);
+
+    return index;
 }
