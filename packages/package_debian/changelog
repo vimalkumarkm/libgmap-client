@@ -1,3 +1,9 @@
+libgmap-client (1.5.0) unstable; urgency=medium
+
+  * [Useragent][EmbeddedFiltering] Create the new AMX Useragent Embeddedfiltering module
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 15 Jun 2023 12:33:48 +0000
+
 libgmap-client (1.4.0) unstable; urgency=medium
 
   * [gmap][UPNPDiscovery] Add UPNP support in gMap

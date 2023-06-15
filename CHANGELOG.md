@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.0 - 2023-06-15(12:33:48 +0000)
+
+### Other
+
+- [Useragent][EmbeddedFiltering] Create the new AMX Useragent Embeddedfiltering module
+
 ## Release v1.4.0 - 2023-04-28(11:53:58 +0000)
 
 ### Other
