@@ -284,4 +284,6 @@ void test_gmap_open_query(UNUSED void** state) {
 
     gmap_query_close(query1);
     gmap_query_close(query2);
+
+    handle_events();
 }

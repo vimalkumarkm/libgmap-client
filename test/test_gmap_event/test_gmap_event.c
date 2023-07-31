@@ -194,6 +194,8 @@ void test_gmap_event_handler(UNUSED void** state) {
     gmap_event_removeHandler(GMAP_EVENT_CB3, event_cb3);
     gmap_event_removeHandler(GMAP_EVENT, event_cb1);
 
+    handle_events();
+
     amxc_var_clean(&event_data1);
     amxc_var_clean(&event_data3);
 }

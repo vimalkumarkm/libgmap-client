@@ -226,4 +226,5 @@ void test_gmap_config_remove_event_handlers(UNUSED void** state) {
     assert_true(res);
     res = gmap_config_event_removeHandler(GMAP_EVENT_GL, event_cb1);
     assert_true(res);
+    handle_events();
 }

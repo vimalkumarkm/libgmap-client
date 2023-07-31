@@ -288,6 +288,8 @@ void test_gmap_ipquery__filtering(UNUSED void** state) {
 
     amxc_llist_clean(&seen_list, s_delete_seen_item);
     gmap_ipquery_delete(&ipquery);
+
+    handle_events();
 }
 
 void test_gmap_ipquery__initialpopulation(UNUSED void** state) {
@@ -317,4 +319,6 @@ void test_gmap_ipquery__initialpopulation(UNUSED void** state) {
     assert_true(s_get_seen_item(&seen_list, 2)->exists);
     amxc_llist_clean(&seen_list, s_delete_seen_item);
     gmap_ipquery_delete(&ipquery);
+
+    handle_events();
 }

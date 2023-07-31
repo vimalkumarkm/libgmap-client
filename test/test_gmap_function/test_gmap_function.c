@@ -288,18 +288,23 @@ void test_gmap_remove_function(UNUSED void** state) {
     res = gmap_device_remove_function("dummy", "test3", "dotest3");
     assert_true(res);
 
+    handle_events();
+
 }
 
 void test_gmap_recreate_functions(UNUSED void** state) {
     test_gmap_set_function_valid();
+    handle_events();
 }
 
 void test_gmap_remove_functions_module(UNUSED void** state) {
     gmap_device_removeFunctionsModule("test");
+    handle_events();
 }
 
 void test_gmap_remove_functions(UNUSED void** state) {
     gmap_device_removeFunctions("dummy");
+    handle_events();
 }
 
 
@@ -367,6 +372,8 @@ void test_gmap_event_handler(UNUSED void** state) {
     gmap_event_removeHandler(GMAP_EVENT, event_cb2);
     gmap_event_removeHandler(GMAP_EVENT_CB3, event_cb3);
     gmap_event_removeHandler(GMAP_EVENT, event_cb1);
+
+    handle_events();
 
     amxc_var_clean(&event_data1);
     amxc_var_clean(&event_data3);
