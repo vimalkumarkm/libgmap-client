@@ -1,3 +1,9 @@
+libgmap-client (1.5.1) unstable; urgency=medium
+
+  * [lib-gmap] Const casting instead of dyn casting in boolean functions
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 31 Jul 2023 13:35:09 +0000
+
 libgmap-client (1.5.0) unstable; urgency=medium
 
   * [Useragent][EmbeddedFiltering] Create the new AMX Useragent Embeddedfiltering module

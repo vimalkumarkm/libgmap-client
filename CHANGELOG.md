@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.1 - 2023-07-31(13:35:08 +0000)
+
+### Other
+
+- [lib-gmap] Const casting instead of dyn casting in boolean functions
+
 ## Release v1.5.0 - 2023-06-15(12:33:48 +0000)
 
 ### Other
