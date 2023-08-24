@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.2 - 2023-08-24(10:13:33 +0000)
+
+### Other
+
+- gMap islinkedto support missing in lib gmap client
+
 ## Release v1.5.1 - 2023-07-31(13:35:08 +0000)
 
 ### Other
