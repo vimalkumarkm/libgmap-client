@@ -843,3 +843,46 @@ int32_t gmap_set_subobject_instance(const char* key, const char* path, amxc_var_
 
     return index;
 }
+
+bool gmap_device_isLinkedTo(const char* key, const char* device, gmap_traverse_mode_t mode) {
+    int status = 0;
+    amxc_string_t obj_path;
+    amxc_var_t args;
+    amxc_var_t ret;
+    bool retval = false;
+    const char* modestring = NULL;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_string_init(&obj_path, 0);
+
+    when_str_empty(key, exit);
+    when_str_empty(device, exit);
+
+    modestring = gmap_traverse_string(mode);
+
+    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "device", device);
+    amxc_var_add_key(cstring_t, &args, "traverse", modestring);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       amxc_string_get(&obj_path, 0),
+                       "isLinkedTo",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+
+    if(status != 0) {
+        retval = false;
+    } else {
+        retval = amxc_var_dyncast(bool, amxc_var_get_first(&ret));
+    }
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    amxc_string_clean(&obj_path);
+
+    return retval;
+}

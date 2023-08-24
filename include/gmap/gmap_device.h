@@ -224,6 +224,8 @@ amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_t
 amxc_var_t* gmap_device_get_first_parameter(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode);
 amxc_var_t* gmap_device_get_parameters(const char* key, const char* parameter, const char* expression, gmap_traverse_mode_t mode);
 
+bool gmap_device_isLinkedTo(const char* key, const char* device, gmap_traverse_mode_t mode);
+
 int32_t gmap_add_instance(const char* key, const char* path, amxc_var_t* values);
 int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index);
 int32_t gmap_get_subobject_instance(const char* key, const char* path, amxc_var_t* ret);

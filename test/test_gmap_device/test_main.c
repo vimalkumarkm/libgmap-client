@@ -94,6 +94,8 @@ int main(void) {
         cmocka_unit_test(test_gmap_add_action),
         cmocka_unit_test(test_gmap_remove_action),
 
+        cmocka_unit_test(test_gmap_isLinkedTo),
+
     };
     return cmocka_run_group_tests(tests, test_gmap_setup, NULL);
 }

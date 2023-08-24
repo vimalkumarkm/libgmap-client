@@ -114,4 +114,5 @@ void test_gmap_device_key_object_prefix(void** state);
 void test_gmap_add_action(void** state);
 void test_gmap_remove_action(void** state);
 
+void test_gmap_isLinkedTo(void** state);
 #endif // __TEST_GMAP_DEVICE_H__
