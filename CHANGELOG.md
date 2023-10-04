@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.3 - 2023-10-04(06:54:32 +0000)
+
+### Other
+
+- gMap: setAlternativeRules, removeAlternativeRules support
+
 ## Release v1.5.2 - 2023-08-24(10:13:33 +0000)
 
 ### Other
