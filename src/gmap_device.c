@@ -52,6 +52,7 @@
 **
 ****************************************************************************/
 #include <string.h>
+#include <stdio.h>
 
 #include <gmap/gmap_device.h>
 #include <gmap/gmap_main.h>
@@ -857,9 +858,15 @@ int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index) 
     amxc_var_init(&ret);
     amxc_string_init(&device_path, 0);
 
-    amxc_string_appendf(&device_path,
-                        "Devices.Device.%s.%s.",
-                        key, path);
+    if(index != 0) {
+        amxc_string_appendf(&device_path,
+                            "Devices.Device.%s.%s.%d.",
+                            key, path, index);
+    } else {
+        amxc_string_appendf(&device_path,
+                            "Devices.Device.%s.%s.",
+                            key, path);
+    }
 
     status = amxb_del(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), index, NULL, &ret, gmap_get_timeout());
 
@@ -869,7 +876,7 @@ int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index) 
     return status;
 }
 
-int32_t gmap_get_subobject_instance(const char* key, const char* path, amxc_var_t* ret) {
+int32_t gmap_get_subobject_instance(const char* key, const char* path, int32_t depth, amxc_var_t* ret) {
     int status = 0;
     amxc_string_t device_path;
 
@@ -879,7 +886,7 @@ int32_t gmap_get_subobject_instance(const char* key, const char* path, amxc_var_
                         "Devices.Device.%s.%s.",
                         key, path);
 
-    status = amxb_get(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), 1, ret, gmap_get_timeout());
+    status = amxb_get(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), depth, ret, gmap_get_timeout());
 
     amxc_string_clean(&device_path);
 

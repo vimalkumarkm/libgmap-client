@@ -69,7 +69,6 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_gmap_findByMac__success, test_gmap_setup, test_gmap_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_findByMac__not_found, test_gmap_setup, test_gmap_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_findByMac__failure, test_gmap_setup, test_gmap_teardown),
-        cmocka_unit_test_setup_teardown(test_gmap_findByIp, test_gmap_findByIp_setup, test_gmap_findByIp_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_devices_flags_from_cstring, test_gmap_setup, test_gmap_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_device_string_from_flags, test_gmap_setup, test_gmap_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_block, test_gmap_setup, test_gmap_teardown),

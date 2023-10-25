@@ -112,10 +112,6 @@ void test_gmap_findByMac__success(void** state);
 void test_gmap_findByMac__not_found(void** state);
 void test_gmap_findByMac__failure(void** state);
 
-int test_gmap_findByIp_setup(void** state);
-int test_gmap_findByIp_teardown(void** state);
-void test_gmap_findByIp(void** state);
-
 void test_gmap_find(void** state);
 
 void test_gmap_block(void** state);

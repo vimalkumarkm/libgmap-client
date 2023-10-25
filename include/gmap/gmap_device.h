@@ -225,7 +225,7 @@ bool gmap_device_isLinkedTo(const char* key, const char* device, gmap_traverse_m
 
 int32_t gmap_add_instance(const char* key, const char* path, amxc_var_t* values);
 int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index);
-int32_t gmap_get_subobject_instance(const char* key, const char* path, amxc_var_t* ret);
+int32_t gmap_get_subobject_instance(const char* key, const char* path, int32_t depth, amxc_var_t* ret);
 int32_t gmap_set_subobject_instance(const char* key, const char* path, amxc_var_t* values);
 
 #ifdef __cplusplus

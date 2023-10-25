@@ -63,7 +63,6 @@ extern "C"
 #include <gmap/gmap_main.h>
 #include <gmap/gmap_status.h>
 #include <gmap/gmap_device.h>
-#include <gmap/gmap_ipaddress.h>
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_config.h>
 #include <gmap/gmap_query.h>

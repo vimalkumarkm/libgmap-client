@@ -63,7 +63,6 @@
 #include <gmap/gmap_device.h>
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_main.h>
-#include <gmap/gmap_ipaddress.h>
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp_signal.h>
@@ -221,35 +220,6 @@ exit:
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
     return key;
-}
-
-char* gmap_devices_findByIp(const char* ip) {
-    const char* ip_tag = NULL;
-    const char* ip_family = NULL;
-    const char* dev_key_const = NULL;
-    char* dev_key = NULL;
-    amxc_var_t ret;
-    amxc_string_t path;
-
-    amxc_var_init(&ret);
-    amxc_string_init(&path, 0);
-
-    when_null_trace(ip, exit, ERROR, "NULL");
-    ip_tag = gmap_ip_family_id_to_tag(gmap_ip_family(ip));
-    ip_family = gmap_ip_family_id_to_objname(gmap_ip_family(ip));
-
-    amxc_string_setf(&path, "Devices.Device.['%s' in Tags].%s.[Address ^= '%s' and Status == '%s'].^.^.", ip_tag, ip_family, ip, GMAP_IP_STATUS_REACHABLE);
-
-    amxb_get(gmap_get_bus_ctx(), amxc_string_get(&path, 0), 0, &ret, gmap_get_timeout());
-
-    dev_key_const = GETP_CHAR(amxc_var_get_index(GETI_ARG(&ret, 0), 0, AMXC_VAR_FLAG_DEFAULT), "Alias");
-    dev_key = dev_key_const == NULL ? NULL : strdup(dev_key_const);
-
-exit:
-    amxc_var_clean(&ret);
-    amxc_string_clean(&path);
-
-    return dev_key;
 }
 
 
