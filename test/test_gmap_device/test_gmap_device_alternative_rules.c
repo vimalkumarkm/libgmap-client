@@ -66,7 +66,7 @@ void test_gmap_set_alternative_rules(UNUSED void** state) {
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "setAlternativeRules", 1);
-    expect_value_count(__wrap_amxb_call, timeout, 5, 1);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_setAlternativeRules("myDevice", &rules));
@@ -79,7 +79,7 @@ void test_gmap_remove_alternative_rules(UNUSED void** state) {
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "removeAlternativeRules", 1);
-    expect_value_count(__wrap_amxb_call, timeout, 5, 1);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_removeAlternativeRules("myDevice"));

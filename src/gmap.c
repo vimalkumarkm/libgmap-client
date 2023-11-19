@@ -80,7 +80,7 @@ amxd_dm_t* gmap_client_get_mib_server_dm(void) {
 
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
     client.bus_ctx = bus_ctx;
-    client.timeout = 5;
+    client.timeout = 20;
     client.gmap_event_subscribed = false;
     amxc_llist_init(&client.queries);
     amxc_llist_init(&client.event_handlers);

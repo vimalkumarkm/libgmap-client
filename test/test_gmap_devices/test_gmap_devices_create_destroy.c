@@ -67,7 +67,7 @@ void test_gmap_create_device(UNUSED void** state) {
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices", 2);
     expect_string_count(__wrap_amxb_call, method, "createDevice", 2);
-    expect_value_count(__wrap_amxb_call, timeout, 5, 2);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
 
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_createDevice_ext("TEST", "TEST_SOURCE", "tag1 tag2", false, "TEST_NAME", &values));
@@ -85,7 +85,7 @@ void test_gmap_destroy_device(UNUSED void** state) {
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices", 2);
     expect_string_count(__wrap_amxb_call, method, "destroyDevice", 2);
-    expect_value_count(__wrap_amxb_call, timeout, 5, 2);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
 
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_destroyDevice("TEST"));
@@ -109,7 +109,7 @@ void test_gmap_createDeviceOrGetKey__success(UNUSED void** state) {
     expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
-    expect_value(__wrap_amxb_call, timeout, 5);
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
     amxc_var_init(&out_params);
     amxc_var_set_type(&out_params, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &out_params, "key", "mykey");
@@ -150,7 +150,7 @@ void test_gmap_createDeviceOrGetKey__failure(UNUSED void** state) {
     expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
-    expect_value(__wrap_amxb_call, timeout, 5);
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
 
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
 

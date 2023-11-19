@@ -64,7 +64,7 @@ void test_gmap_find(UNUSED void** state) {
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices", 2);
     expect_string_count(__wrap_amxb_call, method, "find", 2);
-    expect_value_count(__wrap_amxb_call, timeout, 5, 2);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
 
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_find("TEST", 0, device_list));

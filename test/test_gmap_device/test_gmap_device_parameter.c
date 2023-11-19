@@ -64,7 +64,7 @@ void test_gmap_get_first_parameter(UNUSED void** state) {
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "getFirstParameter", 1);
-    expect_value_count(__wrap_amxb_call, timeout, 5, 1);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
     will_return(__wrap_amxb_call, 0);
     res = gmap_device_get_first_parameter("myDevice", "Active", NULL, gmap_traverse_down);
@@ -81,7 +81,7 @@ void test_gmap_get_parameters(UNUSED void** state) {
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "getParameters", 1);
-    expect_value_count(__wrap_amxb_call, timeout, 5, 1);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
     will_return(__wrap_amxb_call, 0);
     res = gmap_device_get_parameters("myDevice", "Active", NULL, gmap_traverse_down);

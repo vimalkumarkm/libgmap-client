@@ -66,7 +66,7 @@ void test_gmap_findByMac__success(UNUSED void** state) {
     expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
-    expect_value(__wrap_amxb_call, timeout, 5);
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
     mock_data = (test_amxb_call_mockdata_t) {
         .c_retval = AMXB_STATUS_OK,
         .bus_retval_string = "id-found",
@@ -95,7 +95,7 @@ void test_gmap_findByMac__not_found(UNUSED void** state) {
     expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
-    expect_value(__wrap_amxb_call, timeout, 5);
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
     mock_data = (test_amxb_call_mockdata_t) {
         .c_retval = AMXB_STATUS_OK,
         .bus_retval_string = "",
@@ -116,7 +116,7 @@ void test_gmap_findByMac__failure(UNUSED void** state) {
     expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
-    expect_value(__wrap_amxb_call, timeout, 5);
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
 
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
 
