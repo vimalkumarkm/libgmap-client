@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.1 - 2023-11-19(12:23:07 +0000)
+
+### Other
+
+- Increase timeout
+
 ## Release v1.6.0 - 2023-10-25(15:51:45 +0000)
 
 ### Other

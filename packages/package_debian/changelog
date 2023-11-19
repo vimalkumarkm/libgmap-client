@@ -1,3 +1,9 @@
+libgmap-client (1.6.1) unstable; urgency=medium
+
+  * Issue: NET-5302 Increase timeout
+
+ -- SAH bot <sahbot@softathome.com>  Sun, 19 Nov 2023 12:23:08 +0000
+
 libgmap-client (1.6.0) unstable; urgency=medium
 
   * Issue: NET-4320 [amx][gmap] move non-generic functions out of lib_gmap-client remove ip funtions
