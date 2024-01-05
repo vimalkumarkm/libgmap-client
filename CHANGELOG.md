@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.2 - 2024-01-05(13:05:30 +0000)
+
+### Changes
+
+- [ServiceID] Make ServiceID work with SOP GMAP
+
 ## Release v1.6.1 - 2023-11-19(12:23:07 +0000)
 
 ### Other
