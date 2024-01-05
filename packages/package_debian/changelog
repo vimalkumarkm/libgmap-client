@@ -1,72 +1,72 @@
 libgmap-client (1.6.1) unstable; urgency=medium
 
-  * Issue: NET-5302 Increase timeout
+  * Increase timeout
 
  -- SAH bot <sahbot@softathome.com>  Sun, 19 Nov 2023 12:23:08 +0000
 
 libgmap-client (1.6.0) unstable; urgency=medium
 
-  * Issue: NET-4320 [amx][gmap] move non-generic functions out of lib_gmap-client remove ip funtions
+  * [amx][gmap] move non-generic functions out of lib_gmap-client remove ip funtions
 
  -- SAH bot <sahbot@softathome.com>  Wed, 25 Oct 2023 15:51:45 +0000
 
 libgmap-client (1.5.3) unstable; urgency=medium
 
-  * Issue: NET-4406 gMap: setAlternativeRules, removeAlternativeRules support
+  * gMap: setAlternativeRules, removeAlternativeRules support
 
  -- SAH bot <sahbot@softathome.com>  Wed, 04 Oct 2023 06:54:32 +0000
 
 libgmap-client (1.5.2) unstable; urgency=medium
 
-  * Issue: NET-4943 gMap islinkedto support missing in lib gmap client
+  * gMap islinkedto support missing in lib gmap client
 
  -- SAH bot <sahbot@softathome.com>  Thu, 24 Aug 2023 10:13:33 +0000
 
 libgmap-client (1.5.1) unstable; urgency=medium
 
-  * Issue: NET-4927 [lib-gmap] Const casting instead of dyn casting in boolean functions
+  * [lib-gmap] Const casting instead of dyn casting in boolean functions
 
  -- SAH bot <sahbot@softathome.com>  Mon, 31 Jul 2023 13:35:09 +0000
 
 libgmap-client (1.5.0) unstable; urgency=medium
 
-  * Issue: NET-4814 [Useragent][EmbeddedFiltering] Create the new AMX Useragent Embeddedfiltering module
+  * [Useragent][EmbeddedFiltering] Create the new AMX Useragent Embeddedfiltering module
 
  -- SAH bot <sahbot@softathome.com>  Thu, 15 Jun 2023 12:33:48 +0000
 
 libgmap-client (1.4.0) unstable; urgency=medium
 
-  * Issue: NET-4630 [gmap][UPNPDiscovery] Add UPNP support in gMap
+  * [gmap][UPNPDiscovery] Add UPNP support in gMap
 
  -- SAH bot <sahbot@softathome.com>  Fri, 28 Apr 2023 11:53:58 +0000
 
 libgmap-client (1.3.0) unstable; urgency=medium
 
-  * Issue: NET-4310 gMap server: action RPCs
+  * gMap server: action RPCs
 
  -- SAH bot <sahbot@softathome.com>  Fri, 24 Mar 2023 12:29:21 +0000
 
 libgmap-client (1.2.0) unstable; urgency=medium
 
-  * Issue: NET-4247 gMap functions RPC not implemented
+  * gMap functions RPC not implemented
 
  -- SAH bot <sahbot@softathome.com>  Fri, 24 Mar 2023 08:30:13 +0000
 
 libgmap-client (1.1.0) unstable; urgency=medium
 
-  * Issue: NET-4029 gmap config event handling: server and client side
+  * gmap config event handling: server and client side
 
  -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 12:04:15 +0000
 
 libgmap-client (1.0.0) unstable; urgency=medium
 
-  * Issue: NET-4009 Adapt to new setActive API with source and priority
+  * Adapt to new setActive API with source and priority
 
  -- SAH bot <sahbot@softathome.com>  Thu, 23 Feb 2023 10:03:39 +0000
 
 libgmap-client (0.11.3) unstable; urgency=medium
 
-  * Issue: HOP-1799 [libgmap-client] generated datamodel documentation is empty
+  * [libgmap-client] generated datamodel documentation is empty
 
  -- SAH bot <sahbot@softathome.com>  Thu, 16 Feb 2023 11:36:05 +0000
 
@@ -77,140 +77,140 @@ libgmap-client (0.11.2) unstable; urgency=medium
 
 libgmap-client (0.11.1) unstable; urgency=medium
 
-  * Issue: NET-3985 [amx][gmap] Expose mdns information in gMap
+  * [amx][gmap] Expose mdns information in gMap
 
  -- SAH bot <sahbot@softathome.com>  Thu, 19 Jan 2023 14:45:44 +0000
 
 libgmap-client (0.11.0) unstable; urgency=medium
 
-  * Issue: NET-4367 gMap server: getParameters, getFirstParameter RPC
+  * gMap server: getParameters, getFirstParameter RPC
 
  -- SAH bot <sahbot@softathome.com>  Wed, 18 Jan 2023 16:17:03 +0000
 
 libgmap-client (0.10.1) unstable; urgency=medium
 
-  * Issue: NET-4340 [amx][gmap] gmap_devices_findByIp function uses incorrect search paths
+  * [amx][gmap] gmap_devices_findByIp function uses incorrect search paths
 
  -- SAH bot <sahbot@softathome.com>  Thu, 05 Jan 2023 12:09:13 +0000
 
 libgmap-client (0.10.0) unstable; urgency=medium
 
-  * Issue: HOP-2047 [import-dbg] Disable import-dbg by default for all amxrt plugin
+  * [import-dbg] Disable import-dbg by default for all amxrt plugin
 
  -- SAH bot <sahbot@softathome.com>  Thu, 05 Jan 2023 11:55:07 +0000
 
 libgmap-client (0.9.2) unstable; urgency=medium
 
-  * Issue: NET-3985 [amx][gmap] Expose mdns information in gMap
+  * [amx][gmap] Expose mdns information in gMap
 
  -- SAH bot <sahbot@softathome.com>  Fri, 16 Dec 2022 08:41:07 +0000
 
 libgmap-client (0.9.1) unstable; urgency=medium
 
-  * Issue: NET-4170 gMap Event handling
+  * gMap Event handling
 
  -- SAH bot <sahbot@softathome.com>  Tue, 06 Dec 2022 13:06:30 +0000
 
 libgmap-client (0.9.0) unstable; urgency=medium
 
-  * Issue: NET-4220 Add IP query support
+  * Add IP query support
 
  -- SAH bot <sahbot@softathome.com>  Thu, 01 Dec 2022 08:49:06 +0000
 
 libgmap-client (0.8.1) unstable; urgency=medium
 
-  * Issue: NET-4207 [amx][gmap] mib-ip fails to load due to undefined symbol
+  * [amx][gmap] mib-ip fails to load due to undefined symbol
 
  -- SAH bot <sahbot@softathome.com>  Wed, 30 Nov 2022 10:41:10 +0000
 
 libgmap-client (0.8.0) unstable; urgency=medium
 
-  * Issue: NET-4218 Add gmap_ip_device_get_addresses()
+  * Add gmap_ip_device_get_addresses()
 
  -- SAH bot <sahbot@softathome.com>  Mon, 21 Nov 2022 17:39:41 +0000
 
 libgmap-client (0.7.0) unstable; urgency=medium
 
-  * Issue: NET-4064 Add gmap_devices_findByIp
+  * Add gmap_devices_findByIp
 
  -- SAH bot <sahbot@softathome.com>  Mon, 07 Nov 2022 11:38:05 +0000
 
 libgmap-client (0.6.0) unstable; urgency=medium
 
-  * Issue: NET-3986 [amx][gmap] Define Name, setName(), delName() behaviour
+  * [amx][gmap] Define Name, setName(), delName() behaviour
 
  -- SAH bot <sahbot@softathome.com>  Thu, 06 Oct 2022 13:40:15 +0000
 
 libgmap-client (0.5.2) unstable; urgency=medium
 
-  * Issue: NET-4014 Do not spam log on ip not found
+  * Do not spam log on ip not found
 
  -- SAH bot <sahbot@softathome.com>  Mon, 26 Sep 2022 12:43:39 +0000
 
 libgmap-client (0.5.1) unstable; urgency=medium
 
-  * Issue: NET-3856 Create unit tests for amx gMap Query feature
+  * Create unit tests for amx gMap Query feature
 
  -- SAH bot <sahbot@softathome.com>  Fri, 09 Sep 2022 11:19:54 +0000
 
 libgmap-client (0.5.0) unstable; urgency=medium
 
-  * Issue: NET-3798 [prpl][gMap]RPC topology missing
+  * [prpl][gMap]RPC topology missing
 
  -- SAH bot <sahbot@softathome.com>  Thu, 01 Sep 2022 12:46:47 +0000
 
 libgmap-client (0.4.1) unstable; urgency=medium
 
-  * Issue: NET-3715 [prpl][gMap] gMap queries must be evaluated in the gMap server(not the lib)
+  * [prpl][gMap] gMap queries must be evaluated in the gMap server(not the lib)
 
  -- SAH bot <sahbot@softathome.com>  Mon, 08 Aug 2022 12:02:34 +0000
 
 libgmap-client (0.4.0) unstable; urgency=medium
 
-  * Issue: NET-3708 LAN Device must have a uuid as unique (instance)key
+  * LAN Device must have a uuid as unique (instance)key
 
  -- SAH bot <sahbot@softathome.com>  Wed, 03 Aug 2022 16:43:44 +0000
 
 libgmap-client (0.3.2) unstable; urgency=medium
 
-  * Issue: NET-3676 Fix `gmap_devices_unlink` doing nothing
+  * Fix `gmap_devices_unlink` doing nothing
 
  -- SAH bot <sahbot@softathome.com>  Tue, 12 Jul 2022 15:13:15 +0000
 
 libgmap-client (0.3.1) unstable; urgency=medium
 
-  * Issue: HOP-379 [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
 
  -- SAH bot <sahbot@softathome.com>  Thu, 19 May 2022 12:51:46 +0000
 
 libgmap-client (0.3.0) unstable; urgency=medium
 
-  * Issue: HOP-792 Add query functionality
+  * Add query functionality
 
  -- SAH bot <sahbot@softathome.com>  Mon, 24 Jan 2022 19:02:40 +0000
 
 libgmap-client (0.2.3) unstable; urgency=medium
 
-  * Issue: PCF-240 [GMAP_CLIENT] functions returns array while expecting a bool
+  * [GMAP_CLIENT] functions returns array while expecting a bool
 
  -- SAH bot <sahbot@softathome.com>  Mon, 16 Aug 2021 12:08:06 +0000
 
 libgmap-client (0.2.2) unstable; urgency=medium
 
-  * Issue: PCF-231 [GMAP-CLIENT] gmap_device_hasTag does not work
+  * [GMAP-CLIENT] gmap_device_hasTag does not work
 
  -- SAH bot <sahbot@softathome.com>  Wed, 11 Aug 2021 09:38:04 +0000
 
 libgmap-client (0.2.1) unstable; urgency=medium
 
-  * Issue: PCF-219 Circular dependency libgmap-client and gmap-server
+  * Circular dependency libgmap-client and gmap-server
 
  -- SAH bot <sahbot@softathome.com>  Thu, 05 Aug 2021 13:28:36 +0000
 
 libgmap-client (0.2.0) unstable; urgency=medium
 
-  * Issue: PCF-198 [GMAP-CLIENT] add calls to add Ipaddresses
-  * Issue: HOP-237 [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+  * [GMAP-CLIENT] add calls to add Ipaddresses
+  * [tr181 plugins][makefile] Dangerous clean target for all tr181 components
   * add -lsahtrace flag in test_defines
   * [CI] Add libsahtrace as build dependency
 
@@ -224,7 +224,7 @@ libgmap-client (0.1.6) unstable; urgency=medium
 
 libgmap-client (0.1.5) unstable; urgency=medium
 
-  * Issue: HOP-130 move copybara to baf 
+  * move copybara to baf 
   * Add README 
 
  -- Matthias FRANCK <matthias.franck_ext@softathome.com>  Thu, 08 Apr 2021 12:12:39 +0000
@@ -237,10 +237,10 @@ libgmap-client (0.1.4) unstable; urgency=medium
 
 libgmap-client (0.1.3) unstable; urgency=medium
 
-  * Issue: [HOP-95] device set now passes parameters correctly
-  * Issue: [HOP-93] Fix null return value when calling device get
-  * Issue: [HOP-90] device get now has correct signature in the wrapper
-  * Issue: [HOP-85] extend gmap_devices_createDevice with values argument
+  * device set now passes parameters correctly
+  * Fix null return value when calling device get
+  * device get now has correct signature in the wrapper
+  * extend gmap_devices_createDevice with values argument
 
  -- Jeroen ZEELMAEKERS <jeroen.zeelmaekers_ext@softathome.com>  Wed, 10 Mar 2021 12:48:55 +0100
 

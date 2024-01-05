@@ -70,18 +70,11 @@
 #include <amxb/amxb.h>
 
 #include "gmap_priv.h"
+#include "gmap_query_priv.h"
 #include <amxp/amxp_expression.h>
 #include <amxd/amxd_object_expression.h>
 
 #define ME "libgmap"
-
-typedef struct _gmap_client_side_query {
-    amxc_llist_it_t it;             /**< Iterator used to store query in list */
-    char* expression;               /**< The expression used for the query */
-    char* name;                     /**< Name of the query if provided */
-    amxc_llist_t queries;           /**< All open queries for this expression */
-    amxc_llist_t matching_devices;  /**< List of all matching devices */
-} gmap_client_side_query_t;
 
 bool gmap_query_id(gmap_query_t* gmap_query, uint32_t* id) {
     bool ret = false;
@@ -139,7 +132,7 @@ exit:
     return collection;
 }
 
-static amxc_string_t* gmap_query_get_matching_device(amxc_llist_t* devices, const char* key) {
+amxc_string_t* gmap_query_get_matching_device(amxc_llist_t* devices, const char* key) {
     when_null(devices, exit);
     when_null(key, exit);
     amxc_llist_for_each(it, devices) {
@@ -153,7 +146,7 @@ exit:
     return NULL;
 }
 
-static void gmap_query_execute(gmap_client_side_query_t* collection, const char* key, amxc_var_t* device, gmap_query_action_t action, gmap_query_cb_t fn, gmap_query_t* query) {
+void gmap_query_execute(gmap_client_side_query_t* collection, const char* key, amxc_var_t* device, gmap_query_action_t action, gmap_query_cb_t fn, gmap_query_t* query) {
     when_null(collection, exit);
     when_null(key, exit);
     SAH_TRACEZ_INFO(ME, "gmap query execute");
@@ -197,72 +190,6 @@ static void gmap_query_execute(gmap_client_side_query_t* collection, const char*
     }
 exit:
     return;
-}
-
-static void gmap_query_update_reply_handler(UNUSED const char* const sig_name,
-                                            const amxc_var_t* const data,
-                                            void* const priv) {
-
-    amxc_var_t* result = NULL;
-    amxc_var_t* device = NULL;
-    gmap_query_action_t action;
-    const char* key = NULL;
-
-    SAH_TRACEZ_INFO(ME, "query update reply handler called");
-    when_null_trace(data, exit, ERROR, "data is NULL pointer");
-
-    gmap_client_side_query_t* collection = (gmap_client_side_query_t*) priv;
-    when_null_trace(collection, exit, ERROR, "collection is NULL pointer");
-
-    result = GET_ARG(data, "Result");
-    when_null_trace(result, exit, ERROR, "result is NULL pointer");
-
-    action = GET_UINT32(result, "Action");
-    key = GET_CHAR(result, "Key");
-    when_str_empty_trace(key, exit, ERROR, "key is empty string");
-    device = GET_ARG(result, "Device");
-
-    gmap_query_execute(collection, key, device, action, NULL, NULL);
-
-exit:
-    return;
-}
-
-static int gmap_query_subscribe_update(uint32_t index, gmap_client_side_query_t* collection) {
-    int ret = -1;
-    amxc_string_t object;
-    amxc_string_t expr;
-    amxc_string_t query;
-
-    when_null(collection, exit);
-
-    SAH_TRACEZ_INFO(ME, "query subscribe update");
-
-    amxc_string_init(&object, 0);
-    amxc_string_setf(&object, "Devices.Query.%u.", index);
-
-    amxc_string_init(&query, 0);
-    // query path ??
-    amxc_string_setf(&query, "Devices.Query.");
-
-    amxc_string_init(&expr, 0);
-    amxc_string_setf(&expr, "notification == 'gmap_query' && "
-                     "path == '%s'", amxc_string_get(&object, 0));
-
-    SAH_TRACEZ_INFO(ME, "query: %s, expr: %s\n", amxc_string_get(&query, 0), amxc_string_get(&expr, 0));
-
-    ret = amxb_subscribe(gmap_get_bus_ctx(),
-                         amxc_string_get(&query, 0),
-                         amxc_string_get(&expr, 0),
-                         gmap_query_update_reply_handler,
-                         collection);
-    when_failed_trace(ret, exit, ERROR, "Call gmap_query (query index: %d)  event subscription failed", index);
-exit:
-
-    amxc_string_clean(&query);
-    amxc_string_clean(&expr);
-    amxc_string_clean(&object);
-    return ret;
 }
 
 static void gmap_query_unsubscribe_update(gmap_client_side_query_t* collection) {
@@ -312,7 +239,7 @@ error:
     return collection;
 }
 
-static gmap_query_t* gmap_query_open_internal(const char* expression, uint32_t index, uint32_t id, const char* name, gmap_query_cb_t fn) {
+gmap_query_t* gmap_query_open_internal(const char* expression, uint32_t index, uint32_t id, const char* name, gmap_query_cb_t fn) {
 
     gmap_query_t* gmap_query = NULL;
     gmap_client_side_query_t* query_collection = NULL;
@@ -349,70 +276,6 @@ exit:
 
 gmap_query_t* gmap_query_open(const char* expression, const char* name, gmap_query_cb_t fn) {
     return gmap_query_open_ext(expression, name, fn, NULL);
-}
-
-gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap_query_cb_t fn, void* user_data) {
-
-    gmap_query_t* query = NULL;
-    gmap_client_side_query_t* collection = NULL;
-    int status = -1;
-    amxc_var_t args;
-    amxc_var_t ret;
-    amxc_var_t* content;
-    const amxc_var_t* devices;
-    uint32_t id;
-    uint32_t index;
-
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-
-    SAH_TRACEZ_INFO(ME, "gmap query open: expression: %s name: %s fn: %p data: %p", expression, name, fn, user_data);
-    when_str_empty_trace(name, exit, ERROR, "name is empty string");
-    when_str_empty_trace(expression, exit, ERROR, "expression is empty string");
-    when_null(fn, exit);
-
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "expression", expression);
-    amxc_var_add_key(cstring_t, &args, "name", name);
-
-    status = amxb_call(gmap_get_bus_ctx(),
-                       "Devices",
-                       "openQuery",
-                       &args,
-                       &ret,
-                       gmap_get_timeout());
-    when_failed_trace(status, exit, ERROR, "Call openQuery failed for expression: %s", expression);
-    content = GETI_ARG(&ret, 0);
-    when_null_trace(content, exit, ERROR, "no output parameters returned from openquery");
-    index = GET_UINT32(content, "index");
-    id = GET_UINT32(content, "id");
-    name = GET_CHAR(content, "name");
-    when_str_empty_trace(name, exit, ERROR, "empty name returned from openquery");
-    SAH_TRACEZ_INFO(ME, "id:%d index:%d name: %s expression: %s", id, index, name, expression);
-    query = gmap_query_open_internal(expression, index, id, name, fn);
-    when_null(query, exit);
-
-    query->data = user_data;
-
-    SAH_TRACEZ_INFO(ME, "query: id:%d  index: %d  fn: %p", query->id, query->index, query->fn);
-
-    // get devices
-
-    devices = GET_ARG(content, "devices");
-    when_null(devices, exit);
-
-    /* collection list */
-    collection = amxc_container_of(query->it.llist, gmap_client_side_query_t, queries);
-    when_null(collection, exit);
-    amxc_var_for_each(device, devices) {
-        const char* key = GET_CHAR(device, "Key");
-        SAH_TRACEZ_INFO(ME, "matching device returned: %s", key);
-        gmap_query_execute(collection, key, device, gmap_query_expression_start_matching, fn, query);
-    }
-exit:
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-    return query;
 }
 
 void gmap_query_close(gmap_query_t* gmap_query) {

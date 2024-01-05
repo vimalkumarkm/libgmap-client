@@ -1,0 +1,65 @@
+object Devices {
+        object Config {
+            object global {
+                uint32 test_param = 0; 
+            }
+            object local {
+                uint32 test_param = 0; 
+            }
+        }
+
+        object Device[] {
+
+            %persistent %read-only string Key;
+
+            %unique %key string Alias;
+
+            string DiscoverySource;
+
+            %persistent ssv_string Tags;
+            
+            object IPv4Address[] {
+                string Address;
+                string Status = "not reachable";
+                string Scope = "unknown";
+                string AddressSource;
+                bool Reserved;
+            }
+
+            object IPv6Address[] {
+                string Address;
+                string Status = "not reachable";
+                string Scope = "unknown";
+                string AddressSource;
+            }      
+           
+            event "query_match_start";
+            event "query_match_stop";
+            event "query_device_changed";
+        }
+
+        object Query[] {
+
+            %read-only string Expression;
+
+            event "gmap_query";
+
+            list matchingDevices();
+        }
+
+        htable openQuery(%mandatory string expression, string name);
+
+        void closeQuery(%mandatory uint32 index, %mandatory uint32 id);
+
+        bool createDevice(%mandatory string key, string discovery_source, string tags, bool "persistent", string default_name, variant values);
+
+        bool destroyDevice(%mandatory string key);
+}
+
+%populate {
+    object Devices.Device {
+        instance add(1, "dummy") {}
+        instance add(2, "dummy1") {}
+    }
+}
+

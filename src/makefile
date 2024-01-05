@@ -18,6 +18,13 @@ STAGING_LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib) $(if $(STAGINGDIR), -L
 # files
 HEADERS = $(wildcard $(INCDIR_PUB)/gmap/*.h)
 SOURCES = $(wildcard $(SRCDIR)/*.c)
+-include $(STAGINGDIR)/components.config
+ifeq ($(CONFIG_SAH_LIB_GMAP-CLIENT_SOP),y)
+SOURCES += $(wildcard $(SRCDIR)/sop/*.c)
+else
+SOURCES += $(wildcard $(SRCDIR)/prpl/*.c)
+endif
+
 OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 
 # compilation and linking flags
@@ -50,6 +57,14 @@ $(TARGET_A): $(OBJECTS)
 -include $(OBJECTS:.o=.d)
 
 $(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)/
+	$(CC) $(CFLAGS) -c -o $@ $<
+	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
+
+$(OBJDIR)/%.o: $(SRCDIR)/prpl/%.c | $(OBJDIR)/
+	$(CC) $(CFLAGS) -c -o $@ $<
+	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
+
+$(OBJDIR)/%.o: $(SRCDIR)/sop/%.c | $(OBJDIR)/
 	$(CC) $(CFLAGS) -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 

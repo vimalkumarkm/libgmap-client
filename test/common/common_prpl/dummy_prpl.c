@@ -88,7 +88,7 @@ typedef struct {
     char* tags;
 } dummy_device_t;
 
-static const char* const odl_mock_gmap = "../common/mock_gmap.odl";
+static const char* const odl_mock_gmap = "../common/common_prpl/mock_gmap.odl";
 static amxd_dm_t* dummy_dm = NULL;
 static amxc_htable_t* queries = NULL;
 static amxc_htable_t* devices = NULL;
@@ -351,7 +351,6 @@ static amxd_status_t _csiFinished(UNUSED amxd_object_t* object,
                                   UNUSED amxc_var_t* ret) {
     return amxd_status_ok;
 }
-
 
 static void test_init_dummy_fn_resolvers(amxo_parser_t* parser) {
     amxo_resolver_ftab_add(parser, "openQuery", AMXO_FUNC(_openQuery));
