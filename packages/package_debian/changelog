@@ -1,3 +1,9 @@
+libgmap-client (1.6.3) unstable; urgency=medium
+
+  * Revert "[ServiceID] Make ServiceID work with SOP GMAP"
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 09 Jan 2024 15:52:54 +0000
+
 libgmap-client (1.6.2) unstable; urgency=medium
 
   * [ServiceID] Make ServiceID work with SOP GMAP
