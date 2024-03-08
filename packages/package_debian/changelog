@@ -1,3 +1,9 @@
+libgmap-client (1.6.4) unstable; urgency=medium
+
+  * Documentation generation fails for libgmap-client
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 08 Mar 2024 14:01:44 +0000
+
 libgmap-client (1.6.3) unstable; urgency=medium
 
   * Revert "[ServiceID] Make ServiceID work with SOP GMAP"

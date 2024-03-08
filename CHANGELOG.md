@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.4 - 2024-03-08(14:01:43 +0000)
+
+### Other
+
+- Documentation generation fails for libgmap-client
+
 ## Release v1.6.3 - 2024-01-09(15:52:54 +0000)
 
 ### Changes
