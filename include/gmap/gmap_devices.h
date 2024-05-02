@@ -95,10 +95,28 @@ bool gmap_devices_unblock(const char* key);
 bool gmap_devices_isBlocked(const char* key);
 
 
+/**
+ * @deprecated DEPRECATED. Use gmap_devices_linkReplace() instead.
+ */
 bool gmap_devices_link(const char* upper, const char* lower, const char* type);
+/**
+ * @deprecated DEPRECATED. Use gmap_devices_linkRemove() instead.
+ */
 bool gmap_devices_unlink(const char* upper, const char* lower);
+/**
+ * @deprecated DEPRECATED. Use gmap_devices_linkAdd() instead.
+ */
 bool gmap_devices_setLink(const char* upper, const char* lower, const char* type);
 
+/**
+ * @param priority Reserved parameter for potential future use.
+ */
+bool gmap_devices_linkAdd(const char* upper, const char* lower, const char* type, const char* datasource, uint32_t priority);
+/**
+ * @param priority Reserved parameter for potential future use.
+ */
+bool gmap_devices_linkReplace(const char* upper, const char* lower, const char* type, const char* datasource, uint32_t priority);
+bool gmap_devices_linkRemove(const char* upper, const char* lower, const char* datasource);
 
 
 #ifdef __cplusplus

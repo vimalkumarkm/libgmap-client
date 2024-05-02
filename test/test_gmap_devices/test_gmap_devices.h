@@ -85,6 +85,9 @@ typedef struct {
     const char* expect_argument1_string;
 
     const amxc_var_t* out_params;
+
+    /** If non-null, the mock of amxb_call will place the RPC arguments here */
+    amxc_var_t* arguments_received;
 } test_amxb_call_mockdata_t;
 
 extern test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_ok;
@@ -121,6 +124,18 @@ void test_gmap_is_blocked(void** state);
 void test_gmap_link(void** state);
 void test_gmap_unlink(void** state);
 void test_gmap_set_link(void** state);
+
+void test_gmap_linkAdd__normalcase(void** state);
+void test_gmap_linkAdd__invalid_args(void** state);
+void test_gmap_linkAdd__no_type(void** state);
+void test_gmap_linkAdd__call_fail(void** state);
+void test_gmap_linkReplace__normalcase(void** state);
+void test_gmap_linkReplace__invalid_args(void** state);
+void test_gmap_linkReplace__no_type(void** state);
+void test_gmap_linkReplace__call_fail(void** state);
+void test_gmap_linkRemove__normalcase(void** state);
+void test_gmap_linkRemove__invalid_args(void** state);
+void test_gmap_linkRemove__call_fail(void** state);
 
 void test_gmap_devices_flags_from_cstring(void** state);
 void test_gmap_device_string_from_flags(void** state);

@@ -88,3 +88,261 @@ void test_gmap_set_link(UNUSED void** state) {
     will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
     assert_true(gmap_devices_link("testKey", "tetslower", "type"));
 }
+
+void test_gmap_linkAdd__normalcase(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkAdd");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .arguments_received = &args,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkAdd
+    ok = gmap_devices_linkAdd("updev", "lowdev", "mytype", "mydatasource", 123);
+
+    // THEN the RPC function got called with correct arguments
+    assert_true(ok);
+    assert_string_equal(GETP_CHAR(&args, "upper_device"), "updev");
+    assert_string_equal(GETP_CHAR(&args, "lower_device"), "lowdev");
+    assert_string_equal(GETP_CHAR(&args, "type"), "mytype");
+    assert_string_equal(GETP_CHAR(&args, "datasource"), "mydatasource");
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkAdd__invalid_args(UNUSED void** state) {
+    assert_false(gmap_devices_linkAdd(NULL, "lowdev", "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkAdd("updev", NULL, "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkAdd("updev", "lowdev", "mytype", NULL, 123));
+}
+
+void test_gmap_linkAdd__no_type(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkAdd");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .arguments_received = &args,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkAdd without passing type
+    ok = gmap_devices_linkAdd("updev", "lowdev", NULL, "mydatasource", 0);
+
+    // THEN the RPC function got called with correct arguments
+    assert_true(ok);
+    assert_string_equal(GETP_CHAR(&args, "upper_device"), "updev");
+    assert_string_equal(GETP_CHAR(&args, "lower_device"), "lowdev");
+    assert_null(GETP_CHAR(&args, "type"));
+    assert_string_equal(GETP_CHAR(&args, "datasource"), "mydatasource");
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkAdd__call_fail(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to fail
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkAdd");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_ERROR_BACKEND_FAILED,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkAdd
+    ok = gmap_devices_linkAdd("updev", "lowdev", "mytype", "mydatasource", 123);
+
+    // THEN the RPC function invocation reported to have failed
+    assert_false(ok);
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkReplace__normalcase(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkReplace");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .arguments_received = &args,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkReplace
+    ok = gmap_devices_linkReplace("updev", "lowdev", "mytype", "mydatasource", 512);
+
+    // THEN the RPC function got called with correct arguments
+    assert_true(ok);
+    assert_string_equal(GETP_CHAR(&args, "upper_device"), "updev");
+    assert_string_equal(GETP_CHAR(&args, "lower_device"), "lowdev");
+    assert_string_equal(GETP_CHAR(&args, "type"), "mytype");
+    assert_string_equal(GETP_CHAR(&args, "datasource"), "mydatasource");
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkReplace__invalid_args(UNUSED void** state) {
+    assert_false(gmap_devices_linkReplace(NULL, "lowdev", "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkReplace("updev", NULL, "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkReplace("updev", "lowdev", "mytype", NULL, 123));
+}
+
+void test_gmap_linkReplace__no_type(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkReplace");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .arguments_received = &args,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkReplace without passing type
+    ok = gmap_devices_linkReplace("hgw", "lanbridge", NULL, "self", 654);
+
+    // THEN the RPC function got called with correct arguments
+    assert_true(ok);
+    assert_string_equal(GETP_CHAR(&args, "upper_device"), "hgw");
+    assert_string_equal(GETP_CHAR(&args, "lower_device"), "lanbridge");
+    assert_null(GETP_CHAR(&args, "type"));
+    assert_string_equal(GETP_CHAR(&args, "datasource"), "self");
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkReplace__call_fail(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to fail
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkReplace");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_ERROR_BACKEND_FAILED,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkReplace
+    ok = gmap_devices_linkReplace("updev", "lowdev", "mytype", "mydatasource", 123);
+
+    // THEN the RPC function invocation reported to have failed
+    assert_false(ok);
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkRemove__normalcase(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkRemove");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .arguments_received = &args,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkRemove
+    ok = gmap_devices_linkRemove("ethport", "phone", "mod-eth-dev");
+
+    // THEN the RPC function got called with correct arguments
+    assert_true(ok);
+    assert_string_equal(GETP_CHAR(&args, "upper_device"), "ethport");
+    assert_string_equal(GETP_CHAR(&args, "lower_device"), "phone");
+    assert_string_equal(GETP_CHAR(&args, "datasource"), "mod-eth-dev");
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkRemove__invalid_args(UNUSED void** state) {
+    assert_false(gmap_devices_linkRemove(NULL, "lowdev", "mydatasource"));
+    assert_false(gmap_devices_linkRemove("updev", NULL, "mydatasource"));
+    assert_false(gmap_devices_linkRemove("updev", "lowdev", NULL));
+}
+
+void test_gmap_linkRemove__call_fail(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to fail
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkRemove");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_ERROR_BACKEND_FAILED,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkRemove
+    ok = gmap_devices_linkRemove("updev", "lowdev", "mydatasource");
+
+    // THEN the RPC function invocation reported to have failed
+    assert_false(ok);
+
+    amxc_var_clean(&args);
+}

@@ -73,6 +73,31 @@
 
 #include "gmap_priv.h"
 
+/**
+ * Helper function to call RPC function that returns a boolean.
+ */
+static bool s_call_boolret(const char* function_name, amxc_var_t* args) {
+    int status = 0;
+    bool retval = false;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       "Devices",
+                       function_name,
+                       args,
+                       &ret,
+                       gmap_get_timeout());
+    when_failed_trace(status, exit, ERROR, "Error amxb_call on %s", function_name);
+
+    retval = amxc_var_dyncast(bool, &ret);
+
+exit:
+    amxc_var_clean(&ret);
+
+    return retval;
+}
+
 bool gmap_devices_createDevice(const char* key,
                                const char* discovery_source,
                                const char* tags,
@@ -413,6 +438,75 @@ char* gmap_create_key_from_object_name(const char* objectname) {
 
     return retv;
 
+}
+
+bool gmap_devices_linkAdd(const char* upper, const char* lower, const char* type, const char* datasource, UNUSED uint32_t priority) {
+    bool retval = false;
+    amxc_var_t args;
+    amxc_var_init(&args);
+    when_str_empty_trace(upper, exit, ERROR, "NULL/Empty argument");
+    when_str_empty_trace(lower, exit, ERROR, "NULL/Empty argument");
+    when_str_empty_trace(datasource, exit, ERROR, "NULL/Empty argument");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "upper_device", upper);
+    amxc_var_add_key(cstring_t, &args, "lower_device", lower);
+    if(type != NULL) {
+        amxc_var_add_key(cstring_t, &args, "type", type);
+    }
+    amxc_var_add_key(cstring_t, &args, "datasource", datasource);
+
+    retval = s_call_boolret("linkAdd", &args);
+
+exit:
+    amxc_var_clean(&args);
+
+    return retval;
+}
+
+bool gmap_devices_linkReplace(const char* upper, const char* lower, const char* type, const char* datasource, UNUSED uint32_t priority) {
+    bool retval = false;
+    amxc_var_t args;
+    amxc_var_init(&args);
+    when_str_empty_trace(upper, exit, ERROR, "NULL/Empty argument");
+    when_str_empty_trace(lower, exit, ERROR, "NULL/Empty argument");
+    when_str_empty_trace(datasource, exit, ERROR, "NULL/Empty argument");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "upper_device", upper);
+    amxc_var_add_key(cstring_t, &args, "lower_device", lower);
+    if(type != NULL) {
+        amxc_var_add_key(cstring_t, &args, "type", type);
+    }
+    amxc_var_add_key(cstring_t, &args, "datasource", datasource);
+
+    retval = s_call_boolret("linkReplace", &args);
+
+exit:
+    amxc_var_clean(&args);
+
+    return retval;
+}
+
+bool gmap_devices_linkRemove(const char* upper, const char* lower, const char* datasource) {
+    bool retval = false;
+    amxc_var_t args;
+    amxc_var_init(&args);
+    when_str_empty_trace(upper, exit, ERROR, "NULL/Empty argument");
+    when_str_empty_trace(lower, exit, ERROR, "NULL/Empty argument");
+    when_str_empty_trace(datasource, exit, ERROR, "NULL/Empty argument");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "upper_device", upper);
+    amxc_var_add_key(cstring_t, &args, "lower_device", lower);
+    amxc_var_add_key(cstring_t, &args, "datasource", datasource);
+
+    retval = s_call_boolret("linkRemove", &args);
+
+exit:
+    amxc_var_clean(&args);
+
+    return retval;
 }
 
 bool gmap_devices_link(const char* upper, const char* lower, const char* type) {

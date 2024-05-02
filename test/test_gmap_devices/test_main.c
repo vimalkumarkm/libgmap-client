@@ -74,7 +74,18 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_gmap_block, test_gmap_setup, test_gmap_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_unblock, test_gmap_setup, test_gmap_teardown),
         cmocka_unit_test_setup_teardown(test_gmap_is_blocked, test_gmap_setup, test_gmap_teardown),
-
+        cmocka_unit_test_setup_teardown(test_gmap_linkAdd__normalcase, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkAdd__normalcase, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkAdd__invalid_args, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkAdd__no_type, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkAdd__call_fail, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkReplace__normalcase, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkReplace__invalid_args, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkReplace__no_type, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkReplace__call_fail, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkRemove__normalcase, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkRemove__invalid_args, test_gmap_setup, test_gmap_teardown),
+        cmocka_unit_test_setup_teardown(test_gmap_linkRemove__call_fail, test_gmap_setup, test_gmap_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

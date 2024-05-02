@@ -116,6 +116,10 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
         assert_null(mockdata->expect_argument1_string);
     }
 
+    if(mockdata->arguments_received != NULL) {
+        amxc_var_copy(mockdata->arguments_received, args);
+    }
+
     return mockdata->c_retval;
 }
 
