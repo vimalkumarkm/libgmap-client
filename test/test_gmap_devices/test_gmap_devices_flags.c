@@ -54,15 +54,6 @@
 
 #include "test_gmap_devices.h"
 
-static amxc_string_t* get_concatenated(const char* s1, const char* s2) {
-    amxc_string_t* ret = NULL;
-    amxc_string_new(&ret, 0);
-
-    amxc_string_appendf(ret, "%s|%s", s1, s2);
-
-    return ret;
-}
-
 void test_gmap_devices_flags_from_cstring(UNUSED void** state) {
     assert_int_equal(gmap_devices_flags_from_cstring(NULL),
                      0);
@@ -84,38 +75,46 @@ void test_gmap_devices_flags_from_cstring(UNUSED void** state) {
     assert_int_equal(gmap_devices_flags_from_cstring(GMAP_INCLUDE_FULL_LINKS_STR),
                      GMAP_INCLUDE_FULL_LINKS);
 
-
-    amxc_string_t* concatenated = get_concatenated(GMAP_INCLUDE_FULL_LINKS_STR,
-                                                   GMAP_NO_DETAILS_STR);
-    assert_int_equal(gmap_devices_flags_from_cstring(amxc_string_get(concatenated, 0)),
+    assert_int_equal(gmap_devices_flags_from_cstring(GMAP_INCLUDE_FULL_LINKS_STR "|" GMAP_NO_DETAILS_STR),
                      GMAP_INCLUDE_FULL_LINKS | GMAP_NO_DETAILS);
-    amxc_string_delete(&concatenated);
 }
 
 void test_gmap_device_string_from_flags(UNUSED void** state) {
     amxc_string_t* result;
 
-    result = gmap_device_flags_string(GMAP_NO_DETAILS);
-    assert_string_equal(amxc_string_get(result, 1), GMAP_NO_DETAILS_STR);
+    result = gmap_device_flags_string(0);
+    assert_string_equal(amxc_string_get(result, 0), "");
+    amxc_string_delete(&result);
+
+    result = gmap_device_flags_string(0xde00);
+    assert_string_equal(amxc_string_get(result, 0), "");
     amxc_string_delete(&result);
 
 
+    result = gmap_device_flags_string(GMAP_NO_DETAILS);
+    assert_string_equal(amxc_string_get(result, 0), GMAP_NO_DETAILS_STR);
+    amxc_string_delete(&result);
+
     result = gmap_device_flags_string(GMAP_NO_ACTIONS);
-    assert_string_equal(amxc_string_get(result, 1), GMAP_NO_ACTIONS_STR);
+    assert_string_equal(amxc_string_get(result, 0), GMAP_NO_ACTIONS_STR);
     amxc_string_delete(&result);
 
     result = gmap_device_flags_string(GMAP_INCLUDE_TOPOLOGY);
-    assert_string_equal(amxc_string_get(result, 1), GMAP_INCLUDE_TOPOLOGY_STR);
+    assert_string_equal(amxc_string_get(result, 0), GMAP_INCLUDE_TOPOLOGY_STR);
     amxc_string_delete(&result);
 
     result = gmap_device_flags_string(GMAP_INCLUDE_LINKS);
-    assert_string_equal(amxc_string_get(result, 1), GMAP_INCLUDE_LINKS_STR);
+    assert_string_equal(amxc_string_get(result, 0), GMAP_INCLUDE_LINKS_STR);
     amxc_string_delete(&result);
 
 
     result = gmap_device_flags_string(GMAP_INCLUDE_ALTERNATIVES | GMAP_INCLUDE_FULL_LINKS);
+    assert_string_equal(amxc_string_get(result, 0), GMAP_INCLUDE_ALTERNATIVES_STR "|" GMAP_INCLUDE_FULL_LINKS_STR);
+    amxc_string_delete(&result);
 
-    assert_string_equal(amxc_string_get(result, 1), "alternatives|full_links");
+
+    result = gmap_device_flags_string(GMAP_INCLUDE_ALTERNATIVES | GMAP_INCLUDE_FULL_LINKS | 0xde00);
+    assert_string_equal(amxc_string_get(result, 0), GMAP_INCLUDE_ALTERNATIVES_STR "|" GMAP_INCLUDE_FULL_LINKS_STR);
     amxc_string_delete(&result);
 
 }

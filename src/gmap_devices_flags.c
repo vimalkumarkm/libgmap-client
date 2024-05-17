@@ -112,65 +112,43 @@ exit:
 }
 
 
-/**
-   @ingroup gmap_device
-   @brief
-   Converts flags into a string
-
-   The following flags are converted into a string:
-   - @ref GMAP_NO_DETAILS - "no_details"
-   - @ref GMAP_NO_ACTIONS - "no_actions"
-   - @ref GMAP_INCLUDE_TOPOLOGY - "topology"
-   - @ref GMAP_INCLUDE_ALTERNATIVES - "alternatives"
-
-   All flags are separated with a '|' (pipe) sign.
-
-   Any other value is not added to the string
-
-   @note
-   - The returned pointer must be freed
-
-   @param flags The bit field containing the flags
-
-   @return
-   Returns the corresponding string
- */
 amxc_string_t* gmap_device_flags_string(uint32_t flags) {
     amxc_string_t* gmap_flags;
     amxc_string_new(&gmap_flags, 64);
 
-    const char* sep = "";
+    const char* sep = "|";
+    size_t sep_length = 0;
 
     if(flags & GMAP_NO_DETAILS) {
-        amxc_string_append(gmap_flags, sep, 1);
+        amxc_string_append(gmap_flags, sep, sep_length);
         amxc_string_append(gmap_flags, GMAP_NO_DETAILS_STR, strlen(GMAP_NO_DETAILS_STR));
-        sep = "|";
+        sep_length = 1;
     }
     if(flags & GMAP_NO_ACTIONS) {
-        amxc_string_append(gmap_flags, sep, 1);
+        amxc_string_append(gmap_flags, sep, sep_length);
         amxc_string_append(gmap_flags, GMAP_NO_ACTIONS_STR, strlen(GMAP_NO_ACTIONS_STR));
-        sep = "|";
+        sep_length = 1;
     }
     if(flags & GMAP_INCLUDE_TOPOLOGY) {
-        amxc_string_append(gmap_flags, sep, 1);
+        amxc_string_append(gmap_flags, sep, sep_length);
         amxc_string_append(gmap_flags, GMAP_INCLUDE_TOPOLOGY_STR, strlen(GMAP_INCLUDE_TOPOLOGY_STR));
-        sep = "|";
+        sep_length = 1;
     }
     if(flags & GMAP_INCLUDE_ALTERNATIVES) {
-        amxc_string_append(gmap_flags, sep, 1);
+        amxc_string_append(gmap_flags, sep, sep_length);
         amxc_string_append(gmap_flags, GMAP_INCLUDE_ALTERNATIVES_STR, strlen(GMAP_INCLUDE_ALTERNATIVES_STR));
-        sep = "|";
+        sep_length = 1;
     }
     if(flags & GMAP_INCLUDE_LINKS) {
-        amxc_string_append(gmap_flags, sep, 1);
+        amxc_string_append(gmap_flags, sep, sep_length);
         amxc_string_append(gmap_flags, GMAP_INCLUDE_LINKS_STR, strlen(GMAP_INCLUDE_LINKS_STR));
-        sep = "|";
+        sep_length = 1;
     }
     if(flags & GMAP_INCLUDE_FULL_LINKS) {
-        amxc_string_append(gmap_flags, sep, 1);
+        amxc_string_append(gmap_flags, sep, sep_length);
         amxc_string_append(gmap_flags, GMAP_INCLUDE_FULL_LINKS_STR, strlen(GMAP_INCLUDE_FULL_LINKS_STR));
         // when after this flag other flags are added, please add the following line
-        // sep = "|";
+        // sep_length = 1;
     }
 
     return gmap_flags;

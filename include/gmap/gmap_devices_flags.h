@@ -314,6 +314,8 @@ extern "C"
    - "no_actions" - @ref GMAP_NO_ACTIONS
    - "topology" - @ref GMAP_INCLUDE_TOPOLOGY
    - "alternatives" - @ref GMAP_INCLUDE_ALTERNATIVES
+   - "links" - @ref GMAP_INCLUDE_LINKS
+   - "full_links" - @ref GMAP_INCLUDE_FULL_LINKS
 
    Any other value is not converted into a bit field
 
@@ -324,6 +326,32 @@ extern "C"
  */
 uint32_t gmap_devices_flags_from_cstring(const char* flags);
 
+/**
+   @ingroup gmap_device
+   @brief
+   Converts flags into a string
+
+   The following flags are converted into a string:
+   - @ref GMAP_NO_DETAILS - "no_details"
+   - @ref GMAP_NO_ACTIONS - "no_actions"
+   - @ref GMAP_INCLUDE_TOPOLOGY - "topology"
+   - @ref GMAP_INCLUDE_ALTERNATIVES - "alternatives"
+   - @ref GMAP_INCLUDE_LINKS - "links"
+   - @ref GMAP_INCLUDE_FULL_LINKS - "full_links"
+
+   All flags are separated with a '|' (pipe) sign.
+
+   Any other value is not added to the string.
+
+   @note
+   - The returned pointer must be freed
+
+   @param flags The bit field containing the flags
+
+   @return
+   Returns the corresponding string,
+   or the empty string if no valid flags could be converted.
+ */
 amxc_string_t* gmap_device_flags_string(uint32_t flags);
 
 #ifdef __cplusplus

@@ -374,7 +374,9 @@ amxc_var_t* gmap_device_get(const char* key, uint32_t flags) {
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
 
-    amxc_var_add_key(cstring_t, &args, "flags", amxc_string_get(flag_string, 1));
+    if(!amxc_string_is_empty(flag_string)) {
+        amxc_var_add_key(cstring_t, &args, "flags", amxc_string_get(flag_string, 0));
+    }
 
     status = amxb_call(gmap_get_bus_ctx(),
                        amxc_string_get(&obj_path, 0),

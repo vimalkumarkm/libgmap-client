@@ -80,6 +80,22 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      amxc_var_t* args,
                      amxc_var_t* ret,
                      int timeout);
+/**
+ * @brief Check the amxb call args for the next call to __wrap_amxb_call.
+ *
+ * __wrap_amxb_call allows to optionally verify the contents of the passed
+ * arguments variant. This function enables that mechanism for the next call
+ * to __wrap_amxb_call.
+ *
+ * Pushing values for multiple consecutive calls is not supported.
+ *
+ * This function causes the current test to fail if __wrap_amxb_call is not
+ * called or if the args parameter it is called with has different contents.
+ *
+ * @param args Pointer to the expected reference variant. This pointer must remain
+ *             valid until the expected call to __wrap_amxb_call returns.
+ */
+void test_gmap_expect_amxb_call_args(amxc_var_t* args);
 
 int test_gmap_setup(void** state);
 

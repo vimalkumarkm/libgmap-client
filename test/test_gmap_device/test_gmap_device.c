@@ -73,6 +73,7 @@
 
 
 static amxb_bus_ctx_t dummy;
+static amxc_var_t* amxb_call_expected_args = NULL;
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      const char* object,
@@ -80,16 +81,34 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      amxc_var_t* args,
                      amxc_var_t* ret,
                      int timeout) {
+    amxc_var_t* expected_args = amxb_call_expected_args;
+    int args_check = -1;
+    amxb_call_expected_args = NULL;
+
     check_expected_ptr(bus_ctx);
     check_expected_ptr(object);
     check_expected_ptr(method);
     check_expected(timeout);
 
     assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
+    if(expected_args != NULL) {
+        function_called();
+        assert_true(0 == amxc_var_compare(args, expected_args, &args_check));
+        assert_int_equal(args_check, 0);
+    }
+
     amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
     amxc_var_add(bool, ret, true);
 
     return (int) mock();
+}
+
+void test_gmap_expect_amxb_call_args(amxc_var_t* args) {
+    assert_null(amxb_call_expected_args);
+    assert_non_null(args);
+
+    amxb_call_expected_args = args;
+    expect_function_call(__wrap_amxb_call);
 }
 
 int test_gmap_setup(UNUSED void** state) {

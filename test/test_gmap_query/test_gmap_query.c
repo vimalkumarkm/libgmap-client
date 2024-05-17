@@ -276,6 +276,7 @@ void test_gmap_open_query(UNUSED void** state) {
     test_gmap_verify_query_call(query2, true);
     assert_int_equal(++count_cb, cb_count);
 
+    clean_query_cb_test_data();
     gmap_query_close(query1);
     gmap_query_close(query2);
 

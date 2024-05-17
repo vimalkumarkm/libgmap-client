@@ -58,18 +58,45 @@
 static amxb_bus_ctx_t dummy;
 
 void test_gmap_device_get(UNUSED void** state) {
+    amxc_var_t* result = NULL;
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
+    // with some flags set
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "flags", GMAP_INCLUDE_ALTERNATIVES_STR);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "get", 1);
+    test_gmap_expect_amxb_call_args(&expected_args);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
-    amxc_var_t* result;
     will_return(__wrap_amxb_call, 0);
     result = gmap_device_get("myDevice", GMAP_INCLUDE_ALTERNATIVES);
 
     assert_non_null(result);
     amxc_var_delete(&result);
 
+    // with 0 flags
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    // The 'flags' argument is left to the default, which may be unexpected.
+    //amxc_var_add_key(cstring_t, &expected_args, "flags", "");
+
+    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
+    expect_string_count(__wrap_amxb_call, method, "get", 1);
+    test_gmap_expect_amxb_call_args(&expected_args);
+    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
+
+    will_return(__wrap_amxb_call, 0);
+    result = gmap_device_get("myDevice", 0);
+
+    assert_non_null(result);
+    amxc_var_delete(&result);
+
+    // cleanup
+    amxc_var_clean(&expected_args);
 }
 
 
