@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.1 - 2024-05-17(08:02:03 +0000)
+
+### Other
+
+- gmap_device_flags_string don't start with null byte
+
 ## Release v1.7.0 - 2024-05-02(11:43:48 +0000)
 
 ### Other
