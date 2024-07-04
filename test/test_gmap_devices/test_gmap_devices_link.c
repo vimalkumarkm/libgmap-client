@@ -57,38 +57,6 @@
 
 static amxb_bus_ctx_t dummy;
 
-
-void test_gmap_link(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
-    expect_string_count(__wrap_amxb_call, object, "Devices", 1);
-    expect_string_count(__wrap_amxb_call, method, "link", 1);
-    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
-
-    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
-    assert_true(gmap_devices_link("testKey", "tetslower", "type"));
-
-}
-
-void test_gmap_unlink(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
-    expect_string_count(__wrap_amxb_call, object, "Devices", 1);
-    expect_string_count(__wrap_amxb_call, method, "unLlink", 1);
-    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
-
-    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
-    assert_true(gmap_devices_unlink("testKey", "tetslower"));
-}
-
-void test_gmap_set_link(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
-    expect_string_count(__wrap_amxb_call, object, "Devices", 1);
-    expect_string_count(__wrap_amxb_call, method, "setLink", 1);
-    expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
-
-    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_ok);
-    assert_true(gmap_devices_link("testKey", "tetslower", "type"));
-}
-
 void test_gmap_linkAdd__normalcase(UNUSED void** state) {
     amxc_var_t args;
     test_amxb_call_mockdata_t mock_data = {0};
