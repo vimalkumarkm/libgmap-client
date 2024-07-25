@@ -1,3 +1,9 @@
+libgmap-client (2.0.0) unstable; urgency=medium
+
+  * Remove old link API
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 25 Jul 2024 09:12:16 +0000
+
 libgmap-client (1.7.1) unstable; urgency=medium
 
   * gmap_device_flags_string don't start with null byte
