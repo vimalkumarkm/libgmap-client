@@ -1,3 +1,9 @@
+libgmap-client (2.1.0) unstable; urgency=medium
+
+  * Add gmap_devices_createIfActive()
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 15 Oct 2024 10:00:17 +0000
+
 libgmap-client (2.0.0) unstable; urgency=medium
 
   * Remove old link API

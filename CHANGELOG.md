@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.0 - 2024-10-15(10:00:16 +0000)
+
+### Other
+
+- Add gmap_devices_createIfActive()
+
 ## Release v2.0.0 - 2024-07-25(09:12:16 +0000)
 
 ### Other
