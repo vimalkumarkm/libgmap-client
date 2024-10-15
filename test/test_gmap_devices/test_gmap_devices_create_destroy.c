@@ -94,45 +94,72 @@ void test_gmap_destroy_device(UNUSED void** state) {
     assert_false(gmap_devices_destroyDevice("TEST"));
 }
 
-void test_gmap_createDeviceOrGetKey__success(UNUSED void** state) {
-    bool ok = false;
-    bool exists = false;
-    amxc_var_t device_params;
-    amxc_var_init(&device_params);
-    test_amxb_call_mockdata_t mock_data = {0};
-    char* key = NULL;
-    amxc_var_t out_params;
-
-    // GIVEN gmap-client
-
-    // EXPECT bus call to happen with correct arguments
+static void s_expect_createDeviceOrGetKey(const char* mac, bool already_exists, amxc_var_t* out_params, test_amxb_call_mockdata_t* mock_data) {
     expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
-    amxc_var_init(&out_params);
-    amxc_var_set_type(&out_params, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &out_params, "key", "mykey");
-    amxc_var_add_key(bool, &out_params, "already_exists", true);
-    mock_data = (test_amxb_call_mockdata_t) {
+    amxc_var_set_type(out_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, out_params, "key", "mykey");
+    amxc_var_add_key(bool, out_params, "already_exists", already_exists);
+    *mock_data = (test_amxb_call_mockdata_t) {
         .c_retval = AMXB_STATUS_OK,
         .expect_parameter1 = "mac",
-        .expect_argument1_string = "11:22:33:44:55:66",
-        .out_params = &out_params,
+        .expect_argument1_string = mac,
+        .out_params = out_params,
     };
-    will_return(__wrap_amxb_call, &mock_data);
+    will_return(__wrap_amxb_call, mock_data);
+}
+
+static void s_expect_fail_createDeviceOrGetKey() {
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
+
+}
+
+static void s_expect_setTag(test_amxb_call_mockdata_t* mock_data, const char* path, const char* tags) {
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, path);
+    expect_string(__wrap_amxb_call, method, "setTag");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    *mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .expect_parameter1 = "tag",
+        .expect_argument1_string = tags,
+    };
+    will_return(__wrap_amxb_call, mock_data);
+}
+
+void test_gmap_createDeviceOrGetKey__success(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_t out_params;
+    amxc_var_init(&out_params);
+    char* key = NULL;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen with correct arguments
+    s_expect_createDeviceOrGetKey("11:22:33:44:55:66", true, &out_params, &mock_data);
 
     // WHEN calling gmap_devices_createDeviceOrGetKey
     amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &device_params, "testval", "test");
-    ok = gmap_devices_createDeviceOrGetKey(&key, &exists, "11:22:33:44:55:66",
+    ok = gmap_devices_createDeviceOrGetKey(&key, &already_existed, "11:22:33:44:55:66",
                                            __FUNCTION__, "mac", true, "defname", &device_params);
 
     // THEN gmap-client claims it was successful
     assert_true(ok);
     // THEN the output arguments are passed
     assert_string_equal(key, "mykey");
-    assert_true(&exists);
+    assert_true(already_existed);
 
     amxc_var_clean(&device_params);
     amxc_var_clean(&out_params);
@@ -141,27 +168,317 @@ void test_gmap_createDeviceOrGetKey__success(UNUSED void** state) {
 
 void test_gmap_createDeviceOrGetKey__failure(UNUSED void** state) {
     bool ok = false;
-    bool exists = false;
+    bool already_existed = false;
     amxc_var_t device_params;
     amxc_var_init(&device_params);
     char* key = NULL;
 
     // GIVEN gmap-client, and a bus that will return failure on call
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
-    expect_string(__wrap_amxb_call, object, "Devices");
-    expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
-    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
-
-    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
+    s_expect_fail_createDeviceOrGetKey();
 
     // WHEN calling gmap_devices_createDeviceOrGetKey
     amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &device_params, "testval", "test");
-    ok = gmap_devices_createDeviceOrGetKey(&key, &exists, "11:22:33:44:55:66",
+    ok = gmap_devices_createDeviceOrGetKey(&key, &already_existed, "11:22:33:44:55:66",
                                            __FUNCTION__, "mac", true, "defname", &device_params);
 
     // THEN gmap-client claims it was not successful
     assert_false(ok);
 
     amxc_var_clean(&device_params);
+}
+
+void test_gmap_createIfActive__success_exists_active(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    test_amxb_call_mockdata_t mock_data_createdev = {0};
+    test_amxb_call_mockdata_t mock_data_settag = {0};
+    amxc_var_t mock_out_params;
+    amxc_var_init(&mock_out_params);
+    char* key = NULL;
+
+    // GIVEN gmap-client
+
+    // EXPECT device to be created
+    s_expect_createDeviceOrGetKey("11:22:33:44:55:66", true, &mock_out_params, &mock_data_createdev);
+    // EXPECT device's tags to be set
+    s_expect_setTag(&mock_data_settag, "Devices.Device.mykey", "mac");
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, true);
+
+    // THEN gmap-client claims it was successful
+    assert_true(ok);
+    // THEN the output arguments are passed
+    assert_string_equal(key, "mykey");
+    assert_true(already_existed);
+
+    amxc_var_clean(&device_params);
+    amxc_var_clean(&mock_out_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__success_nonexists_active(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    test_amxb_call_mockdata_t mock_data_createdev = {0};
+    amxc_var_t mock_out_params;
+    amxc_var_init(&mock_out_params);
+    char* key = NULL;
+
+    // GIVEN gmap-client
+
+    // EXPECT device to be created
+    s_expect_createDeviceOrGetKey("11:22:33:44:55:66", false, &mock_out_params, &mock_data_createdev);
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, true);
+
+    // THEN gmap-client claims it was successful
+    assert_true(ok);
+    // THEN the output arguments are passed
+    assert_string_equal(key, "mykey");
+    // THEN the device is reported to not already exist
+    assert_false(already_existed);
+
+    amxc_var_clean(&device_params);
+    amxc_var_clean(&mock_out_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__success_exists_inactive(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    test_amxb_call_mockdata_t mock_data_findbymac = {0};
+    test_amxb_call_mockdata_t mock_data_settag = {0};
+    char* key = NULL;
+
+    // GIVEN gmap-client
+
+    // EXPECT device is successfully found
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "findByMac");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data_findbymac = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .bus_retval_string = "mykey",
+    };
+    will_return(__wrap_amxb_call, &mock_data_findbymac);
+    // EXPECT device's tags to be set
+    s_expect_setTag(&mock_data_settag, "Devices.Device.mykey", "mac");
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, false);
+
+    // THEN gmap-client claims it was successful
+    assert_true(ok);
+    // THEN the key/alias of the device is returned
+    assert_string_equal(key, "mykey");
+    // THEN the device is reported to already exist
+    assert_true(already_existed);
+
+    amxc_var_clean(&device_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__success_nonexists_inactive(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    test_amxb_call_mockdata_t mock_data = {0};
+    char* key = "value to be able to see if this becomes NULL";
+
+    // GIVEN gmap-client
+
+    // EXPECT device is successfully not found
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "findByMac");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .bus_retval_string = "",
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, false);
+
+    // THEN gmap-client claims it was successful
+    assert_true(ok);
+    // THEN the key/alias of the device is set to NULL
+    assert_null(key);
+    // THEN the device is reported to not exist
+    assert_false(already_existed);
+
+    amxc_var_clean(&device_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__failure_exists_active(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    char* key = "non_null_value";
+
+    // GIVEN gmap-client
+
+    // EXPECT device attempted but failed to be created
+    s_expect_fail_createDeviceOrGetKey();
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, true);
+
+    // THEN gmap-client claims it failed
+    assert_false(ok);
+    assert_null(key);
+
+    amxc_var_clean(&device_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__failure_nonexists_active(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    char* key = "non null value";
+
+    // GIVEN gmap-client
+
+    // EXPECT device attempted but failed to be created
+    s_expect_fail_createDeviceOrGetKey();
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, true);
+
+    // THEN gmap-client claims it failed
+    assert_false(ok);
+    assert_null(key);
+
+    amxc_var_clean(&device_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__failure_exists_inactive(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    char* key = "non null value";
+
+    // GIVEN gmap-client
+
+    // EXPECT device lookup is attempted but the operation itself failed
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "findByMac");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, false);
+
+    // THEN gmap-client claims it failed
+    assert_false(ok);
+    assert_null(key);
+
+    amxc_var_clean(&device_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__failure_nonexists_inactive(UNUSED void** state) {
+    bool ok = false;
+    bool already_existed = false;
+    amxc_var_t device_params;
+    amxc_var_init(&device_params);
+    char* key = "non null value";
+
+    // GIVEN gmap-client
+
+    // EXPECT device lookup is attempted but the operation itself failed
+    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "findByMac");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    will_return(__wrap_amxb_call, &test_amxb_call_mockdata_return_c_error);
+
+    // WHEN calling gmap_devices_createIfActive
+    amxc_var_set_type(&device_params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &device_params, "testval", "test");
+    ok = gmap_devices_createIfActive(&key, &already_existed, "11:22:33:44:55:66",
+                                     __FUNCTION__, "mac", true, "defname", &device_params, false);
+
+    // THEN gmap-client claims it failed
+    assert_false(ok);
+    assert_null(key);
+
+    amxc_var_clean(&device_params);
+    free(key);
+}
+
+void test_gmap_createIfActive__null_for_output_params(UNUSED void** state) {
+    bool ok = false;
+    test_amxb_call_mockdata_t mock_data_createdev = {0};
+    test_amxb_call_mockdata_t mock_data_settag = {0};
+    amxc_var_t mock_out_params;
+    amxc_var_init(&mock_out_params);
+
+    // GIVEN gmap-client
+
+    // EXPECT device to be created
+    s_expect_createDeviceOrGetKey("11:22:33:44:55:66", true, &mock_out_params, &mock_data_createdev);
+    // EXPECT device's tags to be set
+    s_expect_setTag(&mock_data_settag, "Devices.Device.mykey", "mac");
+
+    // WHEN calling gmap_devices_createIfActive, but passing NULL for the output arguments
+    ok = gmap_devices_createIfActive(NULL, NULL, "11:22:33:44:55:66", __FUNCTION__, "mac", true, NULL, NULL, true);
+
+    // THEN gmap-client claims it was successful
+    assert_true(ok);
+
+    amxc_var_clean(&mock_out_params);
+}
+
+void test_gmap_createIfActive__invalid_arguments(UNUSED void** state) {
+    assert_false(gmap_devices_createIfActive(NULL, NULL,
+                                             NULL, // <--
+                                             __FUNCTION__, "mac", true, "defname", NULL, true));
+    assert_false(gmap_devices_createIfActive(NULL, NULL, "11:22:33:44:55:66",
+                                             NULL, // <--
+                                             "mac", true, "defname", NULL, true));
+
+    assert_false(gmap_devices_createIfActive(NULL, NULL, "11:22:33:44:55:66", __FUNCTION__,
+                                             NULL, // <--
+                                             true, "defname", NULL, true));
 }

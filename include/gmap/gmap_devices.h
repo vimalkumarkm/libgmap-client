@@ -70,19 +70,69 @@ extern "C"
 #define GMAP_INLINE
 #endif
 
+/**
+ * Unconditionally create a device with given key
+ *
+ * In many cases you want to use @ref gmap_devices_createIfActive instead
+ */
 bool gmap_devices_createDevice(const char* key,
                                const char* discovery_source,
                                const char* tags,
                                bool persistent,
                                const char* default_name);
+/**
+ * Unconditionally create a device with given key and parameters
+ *
+ * In many cases you want to use @ref gmap_devices_createIfActive instead
+ */
 bool gmap_devices_createDevice_ext(const char* key,
                                    const char* discovery_source,
                                    const char* tags, bool persistent,
                                    const char* default_name, amxc_var_t* values);
 
+/**
+ * Create a device or returns key if device with mac already exists
+ *
+ * In many cases you want to use @ref gmap_devices_createIfActive instead
+ */
 bool gmap_devices_createDeviceOrGetKey(char** tgt_out_key, bool* tgt_out_already_exists,
                                        const char* mac, const char* discovery_source,
                                        const char* tags, bool persistent, const char* default_name, amxc_var_t* values);
+
+/**
+ * Creates a device if it does not exist and is active.
+ *
+ * - If the device already exists, the key of the existing device is placed in `tgt_out_key`.
+ *   The tags are still set.
+ * - If the device does not exist already, and is inactive, no new device is created.
+ *   This is important because otherwise
+ *   - devices that are manually deleted would be re-created again when it is observed that they
+ *     are inactive. This observation can occur later than the deletion.
+ *   - when we are close to max number of devices we want to remember, creating inactive devices
+ *     is undesired.
+ * - If the device does not exist already, and is active, a new device is created.
+ *   The key of this new device is placed in `tgt_out_key`.
+ *
+ * @param tgt_dev_already_existed Will be true if the device already existed before this call
+ *   (regardless of whether this call created the device).
+ *
+ * @return true if successful.
+ *
+ *   Note: the returnvalue does *not* indicate whether the device was created or not
+ *
+ *   Note: the returnvalue does *not* indicate whether the device already existed or not.
+ *
+ *   Note: the returnvalue being true does *not* imply `tgt_out_key` will be non-NULL.
+ */
+bool gmap_devices_createIfActive(char** tgt_out_key,
+                                 bool* tgt_dev_already_existed,
+                                 const char* dev_mac,
+                                 const char* discovery_source,
+                                 const char* dev_tags,
+                                 bool persistent,
+                                 const char* default_name,
+                                 amxc_var_t* values,
+                                 bool active);
 
 bool gmap_devices_destroyDevice(const char* key);
 bool gmap_devices_find(const char* expression,

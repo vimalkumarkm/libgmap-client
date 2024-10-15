@@ -98,6 +98,48 @@ exit:
     return retval;
 }
 
+static bool gmap_devices_findByMac_ext(char** tgt_device_key, const char* mac) {
+    const char* const_key = NULL;
+    char* key = NULL;
+    int status = amxd_status_unknown_error;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    when_str_empty_trace(mac, exit, ERROR, "NULL mac parameter");
+    when_null_trace(tgt_device_key, exit, ERROR, "NULL tgt_dev_key parameter");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "mac", mac);
+
+    status = amxb_call(gmap_get_bus_ctx(),
+                       "Devices",
+                       "findByMac",
+                       &args,
+                       &ret,
+                       gmap_get_timeout());
+    when_failed_trace(status, exit, ERROR, "Error calling 'findByMac' for '%s': %i", mac, status);
+
+    const_key = amxc_var_constcast(cstring_t, amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_DEFAULT));
+    if((const_key == NULL) || (const_key[0] == '\0')) {
+        // unclear if all busses will support nullable/optional return type,
+        // so also unify empty string to NULL.
+        key = NULL;
+    } else {
+        key = strdup(const_key);
+    }
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    if(tgt_device_key != NULL) {
+        *tgt_device_key = key;
+    }
+    return status == amxd_status_ok;
+}
+
 bool gmap_devices_createDevice(const char* key,
                                const char* discovery_source,
                                const char* tags,
@@ -209,41 +251,66 @@ exit:
     return retval;
 }
 
-char* gmap_devices_findByMac(const char* mac) {
-    const char* const_key = NULL;
-    char* key = NULL;
-    int status = 0;
-    amxc_var_t args;
-    amxc_var_t ret;
+bool gmap_devices_createIfActive(char** tgt_out_key, bool* tgt_dev_already_existed,
+                                 const char* dev_mac,
+                                 const char* discovery_source,
+                                 const char* dev_tags,
+                                 bool persistent,
+                                 const char* default_name,
+                                 amxc_var_t* values,
+                                 bool active) {
+    char* dev_key = NULL;
+    bool dev_already_existed = false;
+    bool ok = false;
 
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
+    when_null_trace(dev_mac, exit, ERROR, "NULL argument mac");
+    when_null_trace(discovery_source, exit, ERROR, "NULL argument discovery source");
+    when_null_trace(dev_tags, exit, ERROR, "NULL argument discovery source");
 
-    when_str_empty_trace(mac, exit, ERROR, "NULL");
+    if(active) {
+        ok = gmap_devices_createDeviceOrGetKey(&dev_key,
+                                               &dev_already_existed,
+                                               dev_mac,
+                                               discovery_source,
+                                               dev_tags,
+                                               persistent,
+                                               default_name,
+                                               values);
+        when_false_trace(ok, exit, ERROR, "Error calling gmap createDeviceOrGetKey");
 
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "mac", mac);
-
-    status = amxb_call(gmap_get_bus_ctx(),
-                       "Devices",
-                       "findByMac",
-                       &args,
-                       &ret,
-                       gmap_get_timeout());
-    when_failed_trace(status, exit, ERROR, "Error calling 'findByMac' for '%s': %i", mac, status);
-
-    const_key = amxc_var_constcast(cstring_t, amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_DEFAULT));
-    if((const_key == NULL) || (const_key[0] == '\0')) {
-        // unclear if all busses will support nullable/optional return type,
-        // so also unify empty string to NULL.
-        key = NULL;
+        // If already exists, its tags might be out of date, so update
+        if(dev_already_existed) {
+            ok = gmap_device_setTag(dev_key, dev_tags, NULL, gmap_traverse_this);
+            when_false_trace(ok, exit, ERROR, "Error setting tag %s %s", dev_mac, dev_key);
+        }
     } else {
-        key = strdup(const_key);
+        ok = gmap_devices_findByMac_ext(&dev_key, dev_mac);
+        when_false_trace(ok, exit, ERROR, "Error attempting to lookup key for mac %s", dev_mac);
+        when_null(dev_key, exit);
+
+        dev_already_existed = true;
+
+        // The device might be missing some tags, so set them:
+        ok = gmap_device_setTag(dev_key, dev_tags, NULL, gmap_traverse_this);
+        when_false_trace(ok, exit, ERROR, "Error setting tag %s %s", dev_mac, dev_key);
     }
 
 exit:
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
+    if(tgt_dev_already_existed != NULL) {
+        *tgt_dev_already_existed = dev_already_existed;
+    }
+    if(tgt_out_key != NULL) {
+        *tgt_out_key = dev_key;
+    } else {
+        free(dev_key);
+        dev_key = NULL;
+    }
+    return ok;
+}
+
+char* gmap_devices_findByMac(const char* mac) {
+    char* key = NULL;
+    gmap_devices_findByMac_ext(&key, mac);
     return key;
 }
 

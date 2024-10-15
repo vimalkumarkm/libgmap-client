@@ -111,6 +111,17 @@ void test_gmap_destroy_device(void** state);
 void test_gmap_createDeviceOrGetKey__success(void** state);
 void test_gmap_createDeviceOrGetKey__failure(void** state);
 
+void test_gmap_createIfActive__success_exists_active(void** state);
+void test_gmap_createIfActive__success_nonexists_active(void** state);
+void test_gmap_createIfActive__success_exists_inactive(void** state);
+void test_gmap_createIfActive__success_nonexists_inactive(void** state);
+void test_gmap_createIfActive__failure_exists_active(void** state);
+void test_gmap_createIfActive__failure_nonexists_active(void** state);
+void test_gmap_createIfActive__failure_exists_inactive(void** state);
+void test_gmap_createIfActive__failure_nonexists_inactive(void** state);
+void test_gmap_createIfActive__null_for_output_params(void** state);
+void test_gmap_createIfActive__invalid_arguments(void** state);
+
 void test_gmap_findByMac__success(void** state);
 void test_gmap_findByMac__not_found(void** state);
 void test_gmap_findByMac__failure(void** state);
