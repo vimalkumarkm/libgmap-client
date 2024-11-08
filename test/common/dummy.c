@@ -73,6 +73,7 @@
 #include <amxb/amxb.h>
 
 #include "mock.h"
+#include "gmap/gmap_query.h"
 
 typedef struct {
     amxc_htable_it_t it;
@@ -80,6 +81,7 @@ typedef struct {
     char* expression;
     uint32_t id;
     uint32_t index;
+    gmap_query_flags_t flags;
 } dummy_query_t;
 
 typedef struct {
@@ -219,6 +221,8 @@ static amxd_status_t _openQuery(UNUSED amxd_object_t* object,
     amxd_trans_t trans;
     dummy_query_t* query = NULL;
     amxc_var_t* matching_devices = NULL;
+    amxc_var_t* ret_flags = NULL;
+    amxc_string_t* ret_flags_str = NULL;
     printf("bob\n");
 
     if(queries == NULL) {
@@ -228,6 +232,7 @@ static amxd_status_t _openQuery(UNUSED amxd_object_t* object,
     query = calloc(1, sizeof(dummy_query_t));
     query->expression = strdup(GET_CHAR(args, "expression"));
     query->name = strdup(GET_CHAR(args, "name"));
+    query->flags = gmap_query_flags_from_cstring(GET_CHAR(args, "flags"));
     assert_non_null(query->expression);
     assert_non_null(query->name);
     printf("query name:%s\n", query->name);
@@ -237,6 +242,7 @@ static amxd_status_t _openQuery(UNUSED amxd_object_t* object,
     amxd_trans_add_inst(&trans, 0, query->name);
     amxd_trans_set_value(cstring_t, &trans, "Expression", query->expression);
     amxd_trans_set_value(cstring_t, &trans, "Name", query->name);
+    amxd_trans_set_value(uint32_t, &trans, "Flags", query->flags);
     assert_int_equal(amxd_trans_apply(&trans, dummy_dm), 0);
     amxd_trans_clean(&trans);
     handle_events();
@@ -254,9 +260,14 @@ static amxd_status_t _openQuery(UNUSED amxd_object_t* object,
     amxc_var_add_key(uint32_t, ret, "id", query->id);
     amxc_var_add_key(uint32_t, ret, "index", query->index);
     amxc_var_add_key(cstring_t, ret, "name", query->name);
+    ret_flags_str = gmap_query_flags_string(query->flags);
+    ret_flags = amxc_var_add_new_key(ret, "flags");
+    amxc_var_push(amxc_string_t, ret_flags, ret_flags_str);
 
     matching_devices = amxc_var_add_new_key(ret, "devices");
     add_matching_devices(query->expression, matching_devices);
+
+    amxc_string_delete(&ret_flags_str);
 
     return amxd_status;
 
@@ -276,7 +287,15 @@ static amxd_status_t _closeQuery(amxd_object_t* object,
     printf("close query\n");
     it = amxc_htable_take(queries, index_str);
     if(it != NULL) {
+        amxd_trans_t trans;
         dummy_query_t* q = amxc_htable_it_get_data(it, dummy_query_t, it);
+
+        amxd_trans_init(&trans);
+        amxd_trans_select_pathf(&trans, "Devices.Query.");
+        amxd_trans_del_inst(&trans, q->index, 0);
+        assert_int_equal(amxd_trans_apply(&trans, dummy_dm), 0);
+        amxd_trans_clean(&trans);
+
         amxc_htable_it_clean(&q->it, NULL);
         it = NULL;
         free(q->expression);

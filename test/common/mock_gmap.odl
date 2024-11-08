@@ -48,12 +48,14 @@ object Devices {
 
             %read-only string Expression;
 
+            %read-only string Flags;
+
             event "gmap_query";
 
             list matchingDevices();
         }
 
-        htable openQuery(%mandatory string expression, string name);
+        htable openQuery(%mandatory string expression, string name, string flags = "");
 
         void closeQuery(%mandatory uint32 index, %mandatory uint32 id);
 

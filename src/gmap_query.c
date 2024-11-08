@@ -83,7 +83,49 @@ typedef struct _gmap_client_side_query {
     amxc_llist_t matching_devices;  /**< List of all matching devices */
 } gmap_client_side_query_t;
 
-bool gmap_query_id(gmap_query_t* gmap_query, uint32_t* id) {
+
+gmap_query_flags_t gmap_query_flags_from_cstring(const char* flags) {
+    gmap_query_flags_t ret = 0;
+    amxc_llist_t flags_list;
+    amxc_string_t flags_string;
+
+    amxc_llist_init(&flags_list);
+    amxc_string_init(&flags_string, 0);
+
+    when_str_empty(flags, exit);
+
+    amxc_string_appendf(&flags_string, "%s", flags);
+    amxc_string_split_to_llist(&flags_string, &flags_list, '|');
+
+    amxc_llist_for_each(it, &flags_list) {
+        amxc_string_t* flag_string = amxc_string_from_llist_it(it);
+        amxc_string_trim(flag_string, NULL);
+        if(strcmp(amxc_string_get(flag_string, 0), GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR) == 0) {
+            ret |= GMAP_QUERY_IGNORE_DEVICE_UPDATED;
+            continue;
+        }
+    }
+
+exit:
+    amxc_llist_clean(&flags_list, amxc_string_list_it_free);
+    amxc_string_clean(&flags_string);
+    return ret;
+}
+
+
+amxc_string_t* gmap_query_flags_string(gmap_query_flags_t flags) {
+    amxc_string_t* gmap_flags;
+    amxc_string_new(&gmap_flags, flags ? 64 : 0);
+
+    if(flags & GMAP_QUERY_IGNORE_DEVICE_UPDATED) {
+        amxc_string_append(gmap_flags, GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR, strlen(GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR));
+    }
+
+    return gmap_flags;
+}
+
+
+bool gmap_query_id(const gmap_query_t* gmap_query, uint32_t* id) {
     bool ret = false;
     when_null_trace(gmap_query, exit, ERROR, "query is NULL pointer");
     when_null_trace(id, exit, ERROR, "id is NULL pointer");
@@ -93,7 +135,7 @@ exit:
     return ret;
 }
 
-bool gmap_query_index(gmap_query_t* gmap_query, uint32_t* index) {
+bool gmap_query_index(const gmap_query_t* gmap_query, uint32_t* index) {
     bool ret = false;
     when_null_trace(gmap_query, exit, ERROR, "query is NULL pointer");
     when_null_trace(index, exit, ERROR, "index is NULL pointer");
@@ -103,7 +145,17 @@ exit:
     return ret;
 }
 
-const char* gmap_query_name(gmap_query_t* gmap_query) {
+bool gmap_query_flags(const gmap_query_t* gmap_query, gmap_query_flags_t* flags) {
+    bool ret = false;
+    when_null_trace(gmap_query, exit, ERROR, "query is NULL pointer");
+    when_null_trace(flags, exit, ERROR, "flags is NULL pointer");
+    *flags = gmap_query->flags;
+    ret = true;
+exit:
+    return ret;
+}
+
+const char* gmap_query_name(const gmap_query_t* gmap_query) {
     const char* name = NULL;
     when_null_trace(gmap_query, exit, ERROR, "query is NULL pointer");
     gmap_client_side_query_t* collection = amxc_container_of(gmap_query->it.llist, gmap_client_side_query_t, queries);
@@ -113,7 +165,7 @@ exit:
     return name;
 }
 
-const char* gmap_query_expression(gmap_query_t* gmap_query) {
+const char* gmap_query_expression(const gmap_query_t* gmap_query) {
     const char* expression = NULL;
     when_null_trace(gmap_query, exit, ERROR, "query is NULL pointer");
     gmap_client_side_query_t* collection = amxc_container_of(gmap_query->it.llist, gmap_client_side_query_t, queries);
@@ -312,7 +364,7 @@ error:
     return collection;
 }
 
-static gmap_query_t* gmap_query_open_internal(const char* expression, uint32_t index, uint32_t id, const char* name, gmap_query_cb_t fn) {
+static gmap_query_t* gmap_query_open_internal(const char* expression, uint32_t index, uint32_t id, const char* name, gmap_query_cb_t fn, gmap_query_flags_t flags) {
 
     gmap_query_t* gmap_query = NULL;
     gmap_client_side_query_t* query_collection = NULL;
@@ -341,6 +393,7 @@ static gmap_query_t* gmap_query_open_internal(const char* expression, uint32_t i
     gmap_query->fn = fn;
     gmap_query->id = id;
     gmap_query->index = index;
+    gmap_query->flags = flags;
     SAH_TRACEZ_INFO(ME, "add query to collection");
     amxc_llist_append(&query_collection->queries, &gmap_query->it);
 exit:
@@ -352,13 +405,23 @@ gmap_query_t* gmap_query_open(const char* expression, const char* name, gmap_que
 }
 
 gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap_query_cb_t fn, void* user_data) {
-
     gmap_query_t* query = NULL;
+    gmap_query_open_ext_2(&query, expression, name, 0, fn, user_data);
+    return query;
+}
+
+bool gmap_query_open_ext_2(gmap_query_t** query,
+                           const char* expression,
+                           const char* name,
+                           gmap_query_flags_t flags,
+                           gmap_query_cb_t fn,
+                           void* user_data) {
     gmap_client_side_query_t* collection = NULL;
     int status = -1;
     amxc_var_t args;
     amxc_var_t ret;
     amxc_var_t* content;
+    amxc_string_t* flags_str = NULL;
     const amxc_var_t* devices;
     uint32_t id;
     uint32_t index;
@@ -367,6 +430,8 @@ gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap
     amxc_var_init(&ret);
 
     SAH_TRACEZ_INFO(ME, "gmap query open: expression: %s name: %s fn: %p data: %p", expression, name, fn, user_data);
+    when_null_trace(query, exit, ERROR, "query is NULL");
+    *query = NULL;
     when_str_empty_trace(name, exit, ERROR, "name is empty string");
     when_str_empty_trace(expression, exit, ERROR, "expression is empty string");
     when_null(fn, exit);
@@ -374,6 +439,10 @@ gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "expression", expression);
     amxc_var_add_key(cstring_t, &args, "name", name);
+    if(flags != 0) {
+        flags_str = gmap_query_flags_string(flags);
+        amxc_var_push(amxc_string_t, amxc_var_add_new_key(&args, "flags"), flags_str);
+    }
 
     status = amxb_call(gmap_get_bus_ctx(),
                        "Devices",
@@ -383,18 +452,22 @@ gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap
                        gmap_get_timeout());
     when_failed_trace(status, exit, ERROR, "Call openQuery failed for expression: %s", expression);
     content = GETI_ARG(&ret, 0);
+    status = -1;
     when_null_trace(content, exit, ERROR, "no output parameters returned from openquery");
     index = GET_UINT32(content, "index");
     id = GET_UINT32(content, "id");
     name = GET_CHAR(content, "name");
     when_str_empty_trace(name, exit, ERROR, "empty name returned from openquery");
+    flags = gmap_query_flags_from_cstring(GET_CHAR(content, "flags"));
     SAH_TRACEZ_INFO(ME, "id:%d index:%d name: %s expression: %s", id, index, name, expression);
-    query = gmap_query_open_internal(expression, index, id, name, fn);
-    when_null(query, exit);
+    *query = gmap_query_open_internal(expression, index, id, name, fn, flags);
+    when_null(*query, exit);
 
-    query->data = user_data;
+    (*query)->data = user_data;
+    (*query)->refcount = 1;
 
-    SAH_TRACEZ_INFO(ME, "query: id:%d  index: %d  fn: %p", query->id, query->index, query->fn);
+    SAH_TRACEZ_INFO(ME, "query: id:%d  index: %d  fn: %p", (*query)->id, (*query)->index, (*query)->fn);
+    status = 0;
 
     // get devices
 
@@ -402,17 +475,30 @@ gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap
     when_null(devices, exit);
 
     /* collection list */
-    collection = amxc_container_of(query->it.llist, gmap_client_side_query_t, queries);
+    collection = amxc_container_of((*query)->it.llist, gmap_client_side_query_t, queries);
     when_null(collection, exit);
+
     amxc_var_for_each(device, devices) {
         const char* key = GET_CHAR(device, "Key");
         SAH_TRACEZ_INFO(ME, "matching device returned: %s", key);
-        gmap_query_execute(collection, key, device, gmap_query_expression_start_matching, fn, query);
+        gmap_query_execute(collection, key, device, gmap_query_expression_start_matching, fn, *query);
+        if((*query)->refcount == 0) {
+            /* The query was closed while executing the callback and the pointer
+             * still needs to be deleted */
+            free(*query);
+            *query = NULL;
+            goto exit;
+        }
     }
+
 exit:
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
-    return query;
+    amxc_string_delete(&flags_str);
+    if((query != NULL) && (*query != NULL)) {
+        (*query)->refcount = 0;
+    }
+    return status == 0;
 }
 
 void gmap_query_close(gmap_query_t* gmap_query) {
@@ -461,7 +547,15 @@ void gmap_query_close(gmap_query_t* gmap_query) {
     }
 
 exit:
-    free(gmap_query);
+    if((gmap_query != NULL) && (gmap_query->refcount > 0)) {
+        /* This query is being closed from the callback while it is being opened.
+         * Drop the refcount marker here to signal to gmap_query_open that it should
+         * clean up the now empty query struct.
+         */
+        gmap_query->refcount = 0;
+    } else {
+        free(gmap_query);
+    }
     return;
 }
 

@@ -80,8 +80,6 @@ typedef struct _query_cb_test_data {
 } query_cb_test_data_t;
 
 query_cb_test_data_t query_cb_test_data;
-gmap_query_t* query1 = NULL;
-gmap_query_t* query2 = NULL;
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
@@ -121,6 +119,7 @@ static void clean_query_cb_test_data(void) {
         amxc_var_delete(&query_cb_test_data.device);
         query_cb_test_data.device = NULL;
     }
+    query_cb_test_data = (query_cb_test_data_t) { 0 };
 }
 
 static void query_cb(gmap_query_t* query, const char* key, amxc_var_t* device, gmap_query_action_t action) {
@@ -132,9 +131,9 @@ static void query_cb(gmap_query_t* query, const char* key, amxc_var_t* device, g
     assert_string_equal(query_cb_test_data.key, key);
     if(action != gmap_query_expression_stop_matching) {
         assert_non_null(device);
-        const char* key = GET_CHAR(device, "Key");
-        assert_non_null(key);
-        assert_string_equal(key, query_cb_test_data.key);
+        const char* received_key = GET_CHAR(device, "Key");
+        assert_non_null(received_key);
+        assert_string_equal(received_key, query_cb_test_data.key);
     }
 }
 
@@ -188,30 +187,57 @@ static void test_gmap_check_matching_devices(amxc_var_t* matching_devices) {
     assert_string_equal(key, query_cb_test_data.key);
 }
 
+static void _assert_gmap_query_flags(gmap_query_flags_t flags, const char* expected, const char* file, int line) {
+    amxc_string_t* str_value = gmap_query_flags_string(flags);
+    _assert_true(str_value != NULL, "gmap_query_flags_string(flags) != NULL", file, line);
+    _assert_string_equal(amxc_string_get(str_value, 0), expected, file, line);
+    amxc_string_delete(&str_value);
+}
+
+#define assert_gmap_query_flags(a, b) _assert_gmap_query_flags(a, b, __FILE__, __LINE__)
+
+void test_gmap_query_flags(UNUSED void** state) {
+    assert_int_equal(gmap_query_flags_from_cstring(NULL),
+                     0);
+    assert_int_equal(gmap_query_flags_from_cstring(""),
+                     0);
+    assert_int_equal(gmap_query_flags_from_cstring("not a valid flag"),
+                     0);
+    assert_int_equal(gmap_query_flags_from_cstring("not | valid flags"),
+                     0);
+    assert_int_equal(gmap_query_flags_from_cstring(GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR),
+                     GMAP_QUERY_IGNORE_DEVICE_UPDATED);
+    assert_int_equal(gmap_query_flags_from_cstring(GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR "|"),
+                     GMAP_QUERY_IGNORE_DEVICE_UPDATED);
+    assert_int_equal(gmap_query_flags_from_cstring(GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR "|other"),
+                     GMAP_QUERY_IGNORE_DEVICE_UPDATED);
+    assert_int_equal(gmap_query_flags_from_cstring("other|" GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR "|somethingelse"),
+                     GMAP_QUERY_IGNORE_DEVICE_UPDATED);
+    assert_int_equal(gmap_query_flags_from_cstring("with spaces|  " GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR "  |somethingelse"),
+                     GMAP_QUERY_IGNORE_DEVICE_UPDATED);
+
+    assert_gmap_query_flags(0, "");
+    assert_gmap_query_flags(GMAP_QUERY_IGNORE_DEVICE_UPDATED, GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR);
+    assert_gmap_query_flags(~GMAP_QUERY_IGNORE_DEVICE_UPDATED, "");
+}
+
 void test_gmap_open_query(UNUSED void** state) {
 
+    bool res;
     unsigned int count_cb = cb_count;
     uint32_t index = 0;
     uint32_t id = 0;
+    gmap_query_flags_t flags = 0;
     const char* name = NULL;
     const char* expression = NULL;
-
-    /* invalid queries */
-    printf("invalid test 1\n");
-    query1 = gmap_query_open_ext(NULL, "query1", query_cb, "userdata");
-    assert_null(query1);
-
-    printf("invalid test 2\n");
-    query1 = gmap_query_open_ext("self", "", query_cb, "userdata");
-    assert_null(query1);
-
-    printf("invalid test 3\n");
-    query1 = gmap_query_open_ext("self", "query1", NULL, "userdata");
-    assert_null(query1);
+    gmap_query_t* query1 = NULL;
+    gmap_query_t* query2 = NULL;
+    amxc_var_t* matching_devices;
+    amxc_var_t* device1;
+    amxc_var_t* device2;
 
     /* valid queries */
-    printf("valid test 1\n");
-    query1 = gmap_query_open_ext("self", "query1", query_cb, "");
+    assert_true(gmap_query_open_ext_2(&query1, "self", "query1", 0, query_cb, ""));
 
     assert_non_null(query1);
 
@@ -220,6 +246,9 @@ void test_gmap_open_query(UNUSED void** state) {
 
     assert_true(gmap_query_id(query1, &id));
     assert_int_equal(id, query1->id);
+
+    assert_true(gmap_query_flags(query1, &flags));
+    assert_int_equal(flags, query1->flags);
 
     name = gmap_query_name(query1);
     assert_string_equal(name, "query1");
@@ -232,16 +261,16 @@ void test_gmap_open_query(UNUSED void** state) {
 
     printf("create device 1\n");
     /* create matching device after open query */
-    bool res = gmap_devices_createDevice("device1", "", "self", false, "");
+    res = gmap_devices_createDevice("device1", "", "self", false, "");
     assert_true(res);
 
-    amxc_var_t* device1 = test_gmap_create_dummy_device_var("device1");
+    device1 = test_gmap_create_dummy_device_var("device1");
     assert_non_null(device1);
     set_query_cb_test_data(query1, gmap_query_expression_start_matching, "device1", device1);
     test_gmap_verify_query_call(query1, true);
     assert_int_equal(++count_cb, cb_count);
 
-    amxc_var_t* matching_devices = gmap_query_matchingDevices(query1);
+    matching_devices = gmap_query_matchingDevices(query1);
     test_gmap_check_matching_devices(matching_devices);
     amxc_var_delete(&matching_devices);
 
@@ -250,14 +279,15 @@ void test_gmap_open_query(UNUSED void** state) {
     res = gmap_devices_createDevice("device2", "", "hgw", false, "");
     assert_true(res);
 
-    amxc_var_t* device2 = test_gmap_create_dummy_device_var("device2");
+    device2 = test_gmap_create_dummy_device_var("device2");
     assert_non_null(device2);
     clean_query_cb_test_data();
     set_query_cb_test_data(NULL, gmap_query_expression_start_matching, "device2", device2);
-    query2 = gmap_query_open_ext("hgw", "query2", query_cb, "device2");
+    assert_true(gmap_query_open_ext_2(&query2, "hgw", "query2", GMAP_QUERY_IGNORE_DEVICE_UPDATED | 0xf000, query_cb, "device2"));
     test_gmap_verify_query_call(query2, false);
     assert_ptr_equal(query2, query_cb_test_data.q);
     assert_int_equal(++count_cb, cb_count);
+    assert_int_equal(query2->flags, GMAP_QUERY_IGNORE_DEVICE_UPDATED);
 
     /* destroy device 1 */
 
@@ -280,5 +310,169 @@ void test_gmap_open_query(UNUSED void** state) {
     gmap_query_close(query1);
     gmap_query_close(query2);
 
+    handle_events();
+}
+
+static void query_bad_cb(UNUSED gmap_query_t* query, UNUSED const char* key,
+                         UNUSED amxc_var_t* device, UNUSED gmap_query_action_t action) {
+    /* We expect this function to never be called. */
+    function_called();
+}
+
+void test_gmap_open_query_invalid(UNUSED void** state) {
+    gmap_query_t* query = NULL;
+
+    assert_null(gmap_query_open_ext(NULL, "query1", query_bad_cb, "userdata"));
+    assert_null(gmap_query_open_ext("self", "", query_bad_cb, "userdata"));
+    assert_null(gmap_query_open_ext("self", "query1", NULL, "userdata"));
+
+    assert_false(gmap_query_open_ext_2(&query, NULL, "query1", 0, query_bad_cb, "userdata"));
+    assert_null(query);
+    assert_false(gmap_query_open_ext_2(&query, "self", "", 0, query_bad_cb, "userdata"));
+    assert_null(query);
+    assert_false(gmap_query_open_ext_2(&query, "self", "query1", 0, NULL, "userdata"));
+    assert_null(query);
+    assert_false(gmap_query_open_ext_2(NULL, "self", "query1", 0, query_bad_cb, "userdata"));
+    assert_null(query);
+}
+
+static void query_closing_cb(gmap_query_t* query, const char* key, amxc_var_t* device, gmap_query_action_t action) {
+    assert_non_null(query);
+    uint32_t* cb_count = (uint32_t*) query->data;
+    printf("query_cb called\n");
+    if(cb_count != NULL) {
+        (*cb_count)++;
+    }
+
+    query_cb_test_data.q = query;
+    assert_int_equal(query_cb_test_data.action, action);
+    assert_string_equal(query_cb_test_data.key, key);
+    if(action != gmap_query_expression_stop_matching) {
+        assert_non_null(device);
+        const char* received_key = GET_CHAR(device, "Key");
+        assert_non_null(received_key);
+        assert_string_equal(received_key, query_cb_test_data.key);
+    }
+    assert_non_null(amxd_dm_findf(&dm, "Devices.Query.query."));
+    gmap_query_close(query);
+    assert_null(amxd_dm_findf(&dm, "Devices.Query.query."));
+}
+
+void test_gmap_close_query_from_callback_one_matching(UNUSED void** state) {
+    bool res;
+    gmap_query_t* query = NULL;
+    uint32_t count_cb = 0;
+    amxc_var_t* device1 = NULL;
+
+    clean_query_cb_test_data();
+    res = gmap_devices_createDevice("device1", "", "self", false, "");
+    assert_true(res);
+
+    device1 = test_gmap_create_dummy_device_var("device1");
+    set_query_cb_test_data(NULL, gmap_query_expression_start_matching, "device1", device1);
+    assert_null(amxd_dm_findf(&dm, "Devices.Query.query."));
+    query = gmap_query_open_ext("self", "query", query_closing_cb, &count_cb);
+    assert_int_equal(count_cb, 1);
+
+    res = gmap_devices_destroyDevice("device1");
+    assert_true(res);
+
+    clean_query_cb_test_data();
+    gmap_query_close(query);
+    handle_events();
+}
+
+void test_gmap_close_query_from_callback_two_matching(UNUSED void** state) {
+    bool res;
+    gmap_query_t* query = NULL;
+    uint32_t count_cb = 0;
+    amxc_var_t* device1 = NULL;
+
+    clean_query_cb_test_data();
+    res = gmap_devices_createDevice("device1", "", "self", false, "");
+    assert_true(res);
+    res = gmap_devices_createDevice("device2", "", "self", false, "");
+    assert_true(res);
+
+    device1 = test_gmap_create_dummy_device_var("device1");
+    set_query_cb_test_data(NULL, gmap_query_expression_start_matching, "device1", device1);
+    assert_true(gmap_query_open_ext_2(&query, "self", "query", 0, query_closing_cb, &count_cb));
+    assert_null(query);
+    assert_int_equal(count_cb, 1);
+
+    res = gmap_devices_destroyDevice("device1");
+    assert_true(res);
+    res = gmap_devices_destroyDevice("device2");
+    assert_true(res);
+
+    clean_query_cb_test_data();
+    gmap_query_close(query);
+    handle_events();
+}
+
+void test_gmap_close_query_from_callback_event_matching(UNUSED void** state) {
+    bool res;
+    gmap_query_t* query = NULL;
+    uint32_t count_cb = 0;
+    amxc_var_t* device1 = NULL;
+
+    clean_query_cb_test_data();
+
+    query = gmap_query_open_ext("self", "query", query_closing_cb, &count_cb);
+    assert_non_null(query);
+    assert_int_equal(count_cb, 0);
+    assert_non_null(amxd_dm_findf(&dm, "Devices.Query.query."));
+
+    res = gmap_devices_createDevice("device1", "", "self", false, "");
+    assert_true(res);
+    device1 = test_gmap_create_dummy_device_var("device1");
+    set_query_cb_test_data(NULL, gmap_query_expression_start_matching, "device1", device1);
+
+    test_gmap_verify_query_call(query, true);
+    assert_int_equal(count_cb, 1);
+    assert_null(amxd_dm_findf(&dm, "Devices.Query.query."));
+
+    res = gmap_devices_destroyDevice("device1");
+    assert_true(res);
+
+    clean_query_cb_test_data();
+    handle_events();
+}
+
+void test_gmap_close_query_from_callback_one_matching_with_other_query(UNUSED void** state) {
+    bool res;
+    gmap_query_t* existing_query = NULL;
+    gmap_query_t* query = NULL;
+    uint32_t existing_count_cb = cb_count;
+    uint32_t count_cb = 0;
+    amxc_var_t* device1 = NULL;
+
+    clean_query_cb_test_data();
+    res = gmap_devices_createDevice("device1", "", "self", false, "");
+    assert_true(res);
+
+    device1 = test_gmap_create_dummy_device_var("device1");
+
+    set_query_cb_test_data(NULL, gmap_query_expression_start_matching, "device1", device1);
+    assert_null(amxd_dm_findf(&dm, "Devices.Query.existing_query."));
+    existing_query = gmap_query_open_ext("self", "existing_query", query_cb, &existing_count_cb);
+    assert_non_null(amxd_dm_findf(&dm, "Devices.Query.existing_query."));
+    assert_int_equal(++existing_count_cb, cb_count);
+
+    assert_null(amxd_dm_findf(&dm, "Devices.Query.query."));
+    query = gmap_query_open_ext("self", "query", query_closing_cb, &count_cb);
+    assert_int_equal(count_cb, 1);
+
+    assert_non_null(amxd_dm_findf(&dm, "Devices.Query.existing_query."));
+    query_cb_test_data.action = gmap_query_device_updated;
+    test_gmap_verify_query_call(existing_query, true);
+    assert_int_equal(++existing_count_cb, cb_count);
+
+    res = gmap_devices_destroyDevice("device1");
+    assert_true(res);
+
+    clean_query_cb_test_data();
+    gmap_query_close(query);
+    gmap_query_close(existing_query);
     handle_events();
 }

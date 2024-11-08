@@ -246,9 +246,8 @@ extern "C"
    When this flag is used the details of the devices with a randomized mac address that are linked to a gmap placeholder device are added.
    Devices with a randomized mac address but that are not linked to a placeholder will never be added to the topology, even when using this flag.
 
-   Use function @ref gmap_device_flags_string to convert to a string representation.
-   @see
-   @ref GMAP_TOPOLOGY_INCLUDE_RANDOM_MAC_STR
+   @deprecated
+   This flag is deprecated and not supported by lib-gmap-client.
  */
 
 #define GMAP_TOPOLOGY_INCLUDE_RANDOM_MAC         0x0080

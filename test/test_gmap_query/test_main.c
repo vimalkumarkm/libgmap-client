@@ -61,7 +61,13 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_gmap_query_flags),
         cmocka_unit_test(test_gmap_open_query),
+        cmocka_unit_test(test_gmap_open_query_invalid),
+        cmocka_unit_test(test_gmap_close_query_from_callback_event_matching),
+        cmocka_unit_test(test_gmap_close_query_from_callback_one_matching),
+        cmocka_unit_test(test_gmap_close_query_from_callback_two_matching),
+        cmocka_unit_test(test_gmap_close_query_from_callback_one_matching_with_other_query),
     };
     return cmocka_run_group_tests(tests, test_gmap_setup, test_gmap_teardown);
 }
