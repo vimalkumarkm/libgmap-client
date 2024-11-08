@@ -1,3 +1,9 @@
+libgmap-client (2.1.1) unstable; urgency=medium
+
+  * Support closing query from within callback
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 08 Nov 2024 11:53:56 +0000
+
 libgmap-client (2.1.0) unstable; urgency=medium
 
   * Add gmap_devices_createIfActive()

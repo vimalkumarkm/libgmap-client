@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.1 - 2024-11-08(11:53:56 +0000)
+
+### Other
+
+- Support closing query from within callback
+
 ## Release v2.1.0 - 2024-10-15(10:00:16 +0000)
 
 ### Other
