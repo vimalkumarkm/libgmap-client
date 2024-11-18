@@ -283,8 +283,7 @@ exit:
 static int gmap_query_subscribe_update(uint32_t index, gmap_client_side_query_t* collection) {
     int ret = -1;
     amxc_string_t object;
-    amxc_string_t expr;
-    amxc_string_t query;
+    const char* expr = "notification == 'gmap_query'";
 
     when_null(collection, exit);
 
@@ -293,26 +292,16 @@ static int gmap_query_subscribe_update(uint32_t index, gmap_client_side_query_t*
     amxc_string_init(&object, 0);
     amxc_string_setf(&object, "Devices.Query.%u.", index);
 
-    amxc_string_init(&query, 0);
-    // query path ??
-    amxc_string_setf(&query, "Devices.Query.");
-
-    amxc_string_init(&expr, 0);
-    amxc_string_setf(&expr, "notification == 'gmap_query' && "
-                     "path == '%s'", amxc_string_get(&object, 0));
-
-    SAH_TRACEZ_INFO(ME, "query: %s, expr: %s\n", amxc_string_get(&query, 0), amxc_string_get(&expr, 0));
+    SAH_TRACEZ_INFO(ME, "query: %s, expr: %s\n", amxc_string_get(&object, 0), expr);
 
     ret = amxb_subscribe(gmap_get_bus_ctx(),
-                         amxc_string_get(&query, 0),
-                         amxc_string_get(&expr, 0),
+                         amxc_string_get(&object, 0),
+                         expr,
                          gmap_query_update_reply_handler,
                          collection);
     when_failed_trace(ret, exit, ERROR, "Call gmap_query (query index: %d)  event subscription failed", index);
-exit:
 
-    amxc_string_clean(&query);
-    amxc_string_clean(&expr);
+exit:
     amxc_string_clean(&object);
     return ret;
 }
