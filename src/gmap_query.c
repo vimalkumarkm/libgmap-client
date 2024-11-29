@@ -76,11 +76,13 @@
 #define ME "libgmap"
 
 typedef struct _gmap_client_side_query {
-    amxc_llist_it_t it;             /**< Iterator used to store query in list */
-    char* expression;               /**< The expression used for the query */
-    char* name;                     /**< Name of the query if provided */
-    amxc_llist_t queries;           /**< All open queries for this expression */
-    amxc_llist_t matching_devices;  /**< List of all matching devices */
+    amxc_llist_it_t it;                 /**< Iterator used to store query in list */
+    char* expression;                   /**< The expression used for the query */
+    char* name;                         /**< Name of the query if provided */
+    uint32_t index;                     /**< Index of the server-side query object */
+    amxc_llist_t queries;               /**< All open queries for this expression */
+    amxc_llist_t matching_devices;      /**< List of all matching devices */
+    amxb_subscription_t* subscription;  /**< Event subscription */
 } gmap_client_side_query_t;
 
 
@@ -280,7 +282,7 @@ exit:
     return;
 }
 
-static int gmap_query_subscribe_update(uint32_t index, gmap_client_side_query_t* collection) {
+static int gmap_query_subscribe_update(gmap_client_side_query_t* collection) {
     int ret = -1;
     amxc_string_t object;
     const char* expr = "notification == 'gmap_query'";
@@ -290,16 +292,17 @@ static int gmap_query_subscribe_update(uint32_t index, gmap_client_side_query_t*
     SAH_TRACEZ_INFO(ME, "query subscribe update");
 
     amxc_string_init(&object, 0);
-    amxc_string_setf(&object, "Devices.Query.%u.", index);
+    amxc_string_setf(&object, "Devices.Query.%u.", collection->index);
 
     SAH_TRACEZ_INFO(ME, "query: %s, expr: %s\n", amxc_string_get(&object, 0), expr);
 
-    ret = amxb_subscribe(gmap_get_bus_ctx(),
-                         amxc_string_get(&object, 0),
-                         expr,
-                         gmap_query_update_reply_handler,
-                         collection);
-    when_failed_trace(ret, exit, ERROR, "Call gmap_query (query index: %d)  event subscription failed", index);
+    ret = amxb_subscription_new(&collection->subscription,
+                                gmap_get_bus_ctx(),
+                                amxc_string_get(&object, 0),
+                                expr,
+                                gmap_query_update_reply_handler,
+                                collection);
+    when_failed_trace(ret, exit, ERROR, "Call gmap_query (query index: %d)  event subscription failed", collection->index);
 
 exit:
     amxc_string_clean(&object);
@@ -307,20 +310,13 @@ exit:
 }
 
 static void gmap_query_unsubscribe_update(gmap_client_side_query_t* collection) {
-    amxc_string_t query;
     int ret = -1;
     when_null(collection, exit);
-    amxc_string_init(&query, 0);
-    amxc_string_setf(&query, "Devices.Query.");
     SAH_TRACEZ_INFO(ME, "query unsubscribe update");
-    ret = amxb_unsubscribe(gmap_get_bus_ctx(),
-                           amxc_string_get(&query, 0),
-                           gmap_query_update_reply_handler,
-                           collection);
+    ret = amxb_subscription_delete(&collection->subscription);
     if(ret) {
         SAH_TRACEZ_NOTICE(ME, "Call gmap_query event unsubscribe failed");
     }
-    amxc_string_clean(&query);
 exit:
     return;
 }
@@ -338,8 +334,9 @@ static gmap_client_side_query_t* gmap_query_create_collection(const char* expres
 
     collection->name = strdup(name);
     when_null_trace(collection->name, error, ERROR, "memory allocation failure");
+    collection->index = index;
 
-    int ret = gmap_query_subscribe_update(index, collection);
+    int ret = gmap_query_subscribe_update(collection);
     when_failed(ret, error);
     amxc_llist_append(gmap_get_client_queries(), &collection->it);
     SAH_TRACEZ_INFO(ME, "collection succesfully created");
