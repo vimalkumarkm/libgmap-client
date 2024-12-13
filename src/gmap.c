@@ -54,7 +54,11 @@
 #include <stdio.h>
 #include <gmap/gmap_main.h>
 #include <amxc/amxc_macros.h>
+#include <debug/sahtrace.h>
+#include "debug/sahtrace_macros.h"
 #include "gmap_priv.h"
+
+#define ME "libgmap"
 
 typedef struct _gmap_client {
     amxb_bus_ctx_t* bus_ctx;
@@ -67,7 +71,7 @@ typedef struct _gmap_client {
     int timeout;
 } gmap_client_t;
 
-static gmap_client_t client;
+static gmap_client_t client = { 0 };
 static amxd_dm_t* gmap_server_dm = NULL;
 
 void gmap_client_set_mib_server_dm(amxd_dm_t* dm) {
@@ -79,12 +83,21 @@ amxd_dm_t* gmap_client_get_mib_server_dm(void) {
 }
 
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
+    if(client.timeout != 0) {
+        when_null_trace(gmap_server_dm, exit, ERROR, "gmap_client is already initialized.");
+        /* Called by a mib, silently ignore multiple init. */
+        goto exit;
+    }
+
     client.bus_ctx = bus_ctx;
     client.timeout = 20;
     client.gmap_event_subscribed = false;
     amxc_llist_init(&client.queries);
     amxc_llist_init(&client.event_handlers);
     amxc_llist_init(&client.device_functions);
+
+exit:
+    return;
 }
 
 amxb_bus_ctx_t* gmap_get_bus_ctx(void) {
