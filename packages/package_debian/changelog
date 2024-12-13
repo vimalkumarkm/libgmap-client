@@ -1,3 +1,9 @@
+libgmap-client (2.1.4) unstable; urgency=medium
+
+  * Test if client already initialised
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Dec 2024 15:09:01 +0000
+
 libgmap-client (2.1.3) unstable; urgency=medium
 
   * Closing a query unsubscribes from the wrong event

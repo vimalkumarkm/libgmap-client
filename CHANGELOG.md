@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.4 - 2024-12-13(15:09:01 +0000)
+
+### Other
+
+- Test if client already initialised
+
 ## Release v2.1.3 - 2024-11-30(08:23:33 +0000)
 
 ### Other
