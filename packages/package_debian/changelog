@@ -1,3 +1,9 @@
+libgmap-client (2.1.5) unstable; urgency=medium
+
+  * Relax double init check for tests
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 18 Dec 2024 16:24:34 +0000
+
 libgmap-client (2.1.4) unstable; urgency=medium
 
   * Test if client already initialised
