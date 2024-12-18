@@ -84,8 +84,29 @@ amxd_dm_t* gmap_client_get_mib_server_dm(void) {
 
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
     if(client.timeout != 0) {
-        when_null_trace(gmap_server_dm, exit, ERROR, "gmap_client is already initialized.");
-        /* Called by a mib, silently ignore multiple init. */
+        if(gmap_server_dm != NULL) {
+            /* Called by a mib within gmap-server, silently ignore multiple init. */
+            goto exit;
+        } else if(amxc_llist_is_empty(&client.queries) &&
+                  amxc_llist_is_empty(&client.event_handlers) &&
+                  amxc_llist_is_empty(&client.config_event_handlers) &&
+                  amxc_llist_is_empty(&client.device_functions)) {
+            /* Multiple init by a client component. Normally, this should be
+             * reported as an error. However, this situation can also arise when
+             * the library is initialized as part of a test procedure.
+             * In this case, no extra event handlers or data structures are still
+             * alive, so we accept the different bus context as-is.
+             */
+            client.bus_ctx = bus_ctx;
+            goto exit;
+        }
+
+        /* At this point, libgmap-client is re-initialized erroneously, either
+         * by production code, or by test code that didn't clean up properly.
+         * Reject the new bus context and keep the current structures, so that
+         * they may be inspected with a debugger.
+         */
+        SAH_TRACEZ_ERROR(ME, "gmap_client is already initialized.");
         goto exit;
     }
 
@@ -94,6 +115,7 @@ void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
     client.gmap_event_subscribed = false;
     amxc_llist_init(&client.queries);
     amxc_llist_init(&client.event_handlers);
+    amxc_llist_init(&client.config_event_handlers);
     amxc_llist_init(&client.device_functions);
 
 exit:
