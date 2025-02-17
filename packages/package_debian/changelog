@@ -1,3 +1,10 @@
+libgmap-client (2.1.6) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * Checking on double init breaks mib unit tests
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 17 Feb 2025 14:23:42 +0000
+
 libgmap-client (2.1.5) unstable; urgency=medium
 
   * Relax double init check for tests

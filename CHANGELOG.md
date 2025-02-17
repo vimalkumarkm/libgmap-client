@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.6 - 2025-02-17(14:23:41 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- Checking on double init breaks mib unit tests
+
 ## Release v2.1.5 - 2024-12-18(16:24:33 +0000)
 
 ### Other
