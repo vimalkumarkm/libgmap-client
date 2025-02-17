@@ -85,7 +85,12 @@ amxd_dm_t* gmap_client_get_mib_server_dm(void) {
 void gmap_client_init(amxb_bus_ctx_t* bus_ctx) {
     if(client.timeout != 0) {
         if(gmap_server_dm != NULL) {
-            /* Called by a mib within gmap-server, silently ignore multiple init. */
+            /* Called by a mib within gmap-server, silently ignore multiple init.
+             * Still set the bus context in case this code is called by the mib
+             * unit tests. In production code, this will always be the same
+             * context, i.e. the local context.
+             */
+            client.bus_ctx = bus_ctx;
             goto exit;
         } else if(amxc_llist_is_empty(&client.queries) &&
                   amxc_llist_is_empty(&client.event_handlers) &&
