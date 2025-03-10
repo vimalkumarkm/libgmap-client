@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.7 - 2025-03-10(10:58:40 +0000)
+
+### Other
+
+- Fix potential amxc_*_clean without init
+
 ## Release v2.1.6 - 2025-02-17(14:23:41 +0000)
 
 ### Other
