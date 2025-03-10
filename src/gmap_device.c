@@ -636,11 +636,11 @@ bool gmap_device_add_action(const char* key, const char* function_name, char* ac
     amxc_var_t ret;
     amxc_string_t obj_path;
 
-    when_str_empty(key, exit);
-
     amxc_var_init(&args);
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
+
+    when_str_empty(key, exit);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -674,11 +674,11 @@ bool gmap_device_remove_action(const char* key, const char* function_name, char*
     amxc_var_t ret;
     amxc_string_t obj_path;
 
-    when_str_empty(key, exit);
-
     amxc_var_init(&args);
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
+
+    when_str_empty(key, exit);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -714,11 +714,11 @@ amxc_var_t* gmap_device_topology(const char* key, const char* expression, gmap_t
     amxc_string_t obj_path;
     const char* modestring = gmap_traverse_string(mode);
 
-    when_str_empty(key, exit);
-
     amxc_var_init(&args);
     amxc_var_init(&ret);
     amxc_string_init(&obj_path, 0);
+
+    when_str_empty(key, exit);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
