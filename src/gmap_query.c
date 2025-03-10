@@ -287,11 +287,11 @@ static int gmap_query_subscribe_update(gmap_client_side_query_t* collection) {
     amxc_string_t object;
     const char* expr = "notification == 'gmap_query'";
 
+    amxc_string_init(&object, 0);
+
     when_null(collection, exit);
 
     SAH_TRACEZ_INFO(ME, "query subscribe update");
-
-    amxc_string_init(&object, 0);
     amxc_string_setf(&object, "Devices.Query.%u.", collection->index);
 
     SAH_TRACEZ_INFO(ME, "query: %s, expr: %s\n", amxc_string_get(&object, 0), expr);
@@ -557,10 +557,10 @@ amxc_var_t* gmap_query_matchingDevices(gmap_query_t* query) {
     amxc_var_init(&args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_init(&ret);
+    amxc_string_init(&objname, 0);
 
     when_null_trace(query, exit, ERROR, "query is NULL pointer");
 
-    amxc_string_init(&objname, 0);
     amxc_string_setf(&objname, "Devices.Query.%s.", gmap_query_name(query));
     status = amxb_call(gmap_get_bus_ctx(),
                        amxc_string_get(&objname, 0),
