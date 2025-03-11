@@ -107,6 +107,7 @@ static bool gmap_add_device_fn(const char* key, const char* sub_object, const ch
         free(fn_data->sub_object);
         free(fn_data);
         SAH_TRACEZ_ERROR(ME, "strdup failed");
+        goto exit;
     }
 
     amxc_llist_append(function_list, &fn_data->it);
