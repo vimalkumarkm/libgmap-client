@@ -100,7 +100,6 @@ exit:
 
 static bool gmap_devices_findByMac_ext(char** tgt_device_key, const char* mac) {
     const char* const_key = NULL;
-    char* key = NULL;
     int status = amxd_status_unknown_error;
     amxc_var_t args;
     amxc_var_t ret;
@@ -108,8 +107,9 @@ static bool gmap_devices_findByMac_ext(char** tgt_device_key, const char* mac) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    when_str_empty_trace(mac, exit, ERROR, "NULL mac parameter");
     when_null_trace(tgt_device_key, exit, ERROR, "NULL tgt_dev_key parameter");
+    *tgt_device_key = NULL;
+    when_str_empty_trace(mac, exit, ERROR, "NULL mac parameter");
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "mac", mac);
@@ -123,20 +123,16 @@ static bool gmap_devices_findByMac_ext(char** tgt_device_key, const char* mac) {
     when_failed_trace(status, exit, ERROR, "Error calling 'findByMac' for '%s': %i", mac, status);
 
     const_key = amxc_var_constcast(cstring_t, amxc_var_get_index(&ret, 0, AMXC_VAR_FLAG_DEFAULT));
-    if((const_key == NULL) || (const_key[0] == '\0')) {
-        // unclear if all busses will support nullable/optional return type,
-        // so also unify empty string to NULL.
-        key = NULL;
-    } else {
-        key = strdup(const_key);
-    }
+    // unclear if all busses will support nullable/optional return type,
+    // so also unify empty string to NULL.
+    when_str_empty(const_key, exit);
+
+    *tgt_device_key = strdup(const_key);
 
 exit:
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
-    if(tgt_device_key != NULL) {
-        *tgt_device_key = key;
-    }
+
     return status == amxd_status_ok;
 }
 
