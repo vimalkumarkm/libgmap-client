@@ -480,29 +480,42 @@ exit:
 
 char* gmap_create_valid_object_name(const char* key) {
     char* retv = NULL;
+
+    when_str_empty_trace(key, exit, ERROR, "NULL or empty string");
+
     if(isalpha(key[0])) {
-        retv = (char*) malloc(strlen(key) + 1);
-        strcpy(retv, key);
+        retv = strdup(key);
+        when_null_trace(retv, exit, ERROR, "Out of memory");
     } else {
-        int prefix_len = strlen(GMAP_DEVICE_VALID_OBJECT_PREFIX);
-        retv = (char*) malloc(prefix_len + strlen(key) + 1);
-        strcpy(retv, GMAP_DEVICE_VALID_OBJECT_PREFIX);
-        strcpy(retv + prefix_len, key);
+        const size_t prefix_len = strlen(GMAP_DEVICE_VALID_OBJECT_PREFIX);
+        const size_t key_len = strlen(key);
+
+        retv = (char*) malloc(prefix_len + key_len + 1);
+        when_null_trace(retv, exit, ERROR, "Out of memory");
+
+        memcpy(retv, GMAP_DEVICE_VALID_OBJECT_PREFIX, prefix_len);
+        memcpy(retv + prefix_len, key, key_len);
+        retv[prefix_len + key_len] = '\0';
     }
+
+exit:
     return retv;
 }
 
 char* gmap_create_key_from_object_name(const char* objectname) {
+    const size_t prefix_len = strlen(GMAP_DEVICE_VALID_OBJECT_PREFIX);
     char* retv = NULL;
-    int prefix_len = strlen(GMAP_DEVICE_VALID_OBJECT_PREFIX);
+
+    when_str_empty_trace(objectname, exit, ERROR, "NULL or empty string");
+
     if(strncmp(GMAP_DEVICE_VALID_OBJECT_PREFIX, objectname, prefix_len) == 0) {
-        retv = (char*) malloc(strlen(objectname) - prefix_len + 1);
-        strcpy(retv, objectname + prefix_len);
-    } else {
-        retv = (char*) malloc(strlen(objectname) + 1);
-        strcpy(retv, objectname);
+        objectname += prefix_len;
     }
 
+    retv = strdup(objectname);
+    when_null_trace(retv, exit, ERROR, "Out of memory");
+
+exit:
     return retv;
 
 }
