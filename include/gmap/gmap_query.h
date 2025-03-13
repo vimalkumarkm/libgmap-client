@@ -280,6 +280,28 @@ bool gmap_query_open_ext_2(gmap_query_t** query,
                            gmap_query_cb_t fn,
                            void* user_data);
 
+/**
+   @ingroup gmap_query
+   @brief
+   Closes a gmap query.
+
+   @note Closing the query from the provided callback is supported.
+
+   @warning On systems using musl as their libc implementation, it is *not* safe
+            to call this from a destructor context.
+            Musl may execute these functions in an incorrect order, calling the
+            destructor of libamxb first. When that happens, gmap_ipquery_delete
+            may attempt to clean up resources through a dangling amxb_bus_ctx
+            pointer.
+   @warning Instead, all ipquery objects must be cleaned up from the module or
+            plugin entry-point or at least before main returns.
+
+   @param query Pointer to the gmap query that should be closed.
+
+   @see gmap_query_open
+   @see gmap_query_open_ext
+   @see gmap_query_open_ext_2
+ */
 void gmap_query_close(gmap_query_t* query);
 
 amxc_var_t* gmap_query_matchingDevices(gmap_query_t* query);
