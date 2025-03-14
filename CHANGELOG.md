@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.8 - 2025-03-14(12:54:05 +0000)
+
+### Other
+
+- - [gmap] libgmap-client unchecked malloc return
+
 ## Release v2.1.7 - 2025-03-10(10:58:40 +0000)
 
 ### Other
