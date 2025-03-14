@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.11 - 2025-03-14(14:27:40 +0000)
+
+### Other
+
+- - packet-interceptor segfault on exit
+
 ## Release v2.1.10 - 2025-03-14(14:16:57 +0000)
 
 ### Other

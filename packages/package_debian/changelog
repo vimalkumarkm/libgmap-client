@@ -1,3 +1,9 @@
+libgmap-client (2.1.11) unstable; urgency=medium
+
+  * - packet-interceptor segfault on exit
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 14 Mar 2025 14:27:41 +0000
+
 libgmap-client (2.1.10) unstable; urgency=medium
 
   * - [gmap] libgmap-client use after free
