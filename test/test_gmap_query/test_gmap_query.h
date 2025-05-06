@@ -67,5 +67,6 @@ void test_gmap_close_query_from_callback_one_matching(UNUSED void** state);
 void test_gmap_close_query_from_callback_two_matching(UNUSED void** state);
 void test_gmap_close_query_from_callback_event_matching(UNUSED void** state);
 void test_gmap_close_query_from_callback_one_matching_with_other_query(UNUSED void** state);
+void test_gmap_open_query_ext_3(void** state);
 
 #endif // __TEST_GMAP_QUERY_H__

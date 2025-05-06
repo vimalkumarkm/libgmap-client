@@ -96,6 +96,20 @@ typedef enum _gmap_query_action {
 
 /**
    @brief
+   Flag to track whether this query has tracked elements.
+
+   It is possible to reduce the amount of gmap_query_device_updated events by
+   providing a list of tracked elements. Events will only be sent out when one
+   of the tracked elements (parameters or objects) changed.
+
+   This flag will automatically be set by libgmap-client when tracked elements
+   are provided at query creation and must not be set by the user.
+   @see gmap_query_open_ext_3
+ */
+#define GMAP_QUERY_HAS_TRACKED_ELEMENTS           0x0002
+
+/**
+   @brief
    String representation of flag @ref GMAP_QUERY_IGNORE_DEVICE_UPDATED
 
    When this flag is used, a query may omit sending the usual gmap_query_device_updated
@@ -105,7 +119,38 @@ typedef enum _gmap_query_action {
  */
 #define GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR    "ignore_device_updated"
 
+/**
+ * @brief
+ * String representation of flag @ref GMAP_QUERY_HAS_TRACKED_ELEMENTS
+ */
+#define GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR    "has_tracked_elements"
+
 typedef uint32_t gmap_query_flags_t;
+
+/**
+   @brief
+   Struct with optional data that can be provided when opening a gmap query.
+
+   The following options can be provided:
+ * flags: A combination of flags to influence the event behavior.
+      Valid flags are:
+      - @ref GMAP_QUERY_IGNORE_DEVICE_UPDATED: Don't send out
+        @ref gmap_query_device_updated events for matching devices.
+ * tracked_elements: A list of gmap device data model elements that need to
+     be tracked by gmap. A device updated event will only be sent out when one
+     of the tracked elements changes for a device that matches the query.
+     This csv list can contain first level parameters and objects under
+     Devices.Device.{i}.
+     When NULL is provided, the client will receive all device updated events,
+     unless @ref GMAP_QUERY_IGNORE_DEVICE_UPDATED is provided as a flag.
+ * user_data: User data that is stored untouched in the created query object.
+     The callback function can access this data as `query->data`.
+ */
+typedef struct _gmap_query_opts {
+    gmap_query_flags_t flags;               /* Logical OR combination of valid flags: @ref GMAP_QUERY_IGNORE_DEVICE_UPDATED */
+    const char* tracked_elements;           /* Comma-separated list of parameter names or first level objects that should be tracked for device updated events*/
+    void* user_data;                        /* User data that will be provided unmodified to the gmap query callback function */
+} gmap_query_opts_t;
 
 /**
    @ingroup gmap_query
@@ -180,9 +225,8 @@ struct _gmap_query_t {
        Private client data pointer.
 
        This member may be used to store additional data with the query. This pointer
-       is never accessed or written to by the library implementation.
-
-       @see gmap_query_open_ext and gmap_query_open_ext_2
+       is only used by @ref gmap_query_open_ext, @ref gmap_query_open_ext_2 and
+       @ref gmap_query_open_ext_3 to set the private data provided by the user.
      */
     void* data;
 };
@@ -245,6 +289,7 @@ gmap_query_t* gmap_query_open(const char* expression, const char* name, gmap_que
    @see gmap_query_close
  */
 gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap_query_cb_t fn, void* user_data);
+
 /**
    @ingroup gmap_query
    @brief
@@ -283,6 +328,41 @@ bool gmap_query_open_ext_2(gmap_query_t** query,
 /**
    @ingroup gmap_query
    @brief
+   Opens a new gmap query.
+
+   @note
+   - The opened query must be closed
+   - Closing the query from the provided callback is supported.
+
+   @param query Pointer to where a pointer to the created query object will be stored.
+                If the query is closed by the callback before this function returns,
+                NULL will be stored here and the operation is still considered
+                successful.
+   @param expression Query expression to match devices
+   @param name A name for the query
+   @param fn Callback function that will be called on matching device actions.
+   @param opts An optional struct (can be NULL) that contains extra options
+               that can be used to extend or optimize the query functionality.
+               See @ref gmap_query_opts_t
+
+   @note
+   The opts struct is passed along to the function and is no longer used afterwards,
+   so there is no need to keep the struct after the function returns.
+
+   @retval true if the query was opened successfully.
+   @retval false if opening the query failed for some reason.
+
+   @see gmap_query_close
+ */
+bool gmap_query_open_ext_3(gmap_query_t** query,
+                           const char* expression,
+                           const char* name,
+                           gmap_query_cb_t fn,
+                           const gmap_query_opts_t* const opts);
+
+/**
+   @ingroup gmap_query
+   @brief
    Closes a gmap query.
 
    @note Closing the query from the provided callback is supported.
@@ -301,6 +381,7 @@ bool gmap_query_open_ext_2(gmap_query_t** query,
    @see gmap_query_open
    @see gmap_query_open_ext
    @see gmap_query_open_ext_2
+   @see gmap_query_open_ext_3
  */
 void gmap_query_close(gmap_query_t* query);
 
@@ -308,6 +389,18 @@ amxc_var_t* gmap_query_matchingDevices(gmap_query_t* query);
 
 bool gmap_query_index(const gmap_query_t* gmap_query, uint32_t* index);
 bool gmap_query_id(const gmap_query_t* gmap_query, uint32_t* id);
+
+/**
+   @ingroup gmap_query
+   @brief
+   Get the gmap query flags
+
+   @param gmap_query the query to retrieve the flags from
+   @param flags pointer to where the flags will be stored
+
+   @retval true when the flags could be retrieved
+   @retval false when a NULL pointer was provided to the function
+ */
 bool gmap_query_flags(const gmap_query_t* gmap_query, gmap_query_flags_t* flags);
 
 const char* gmap_query_name(const gmap_query_t* gmap_query);

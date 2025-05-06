@@ -215,10 +215,18 @@ void test_gmap_query_flags(UNUSED void** state) {
                      GMAP_QUERY_IGNORE_DEVICE_UPDATED);
     assert_int_equal(gmap_query_flags_from_cstring("with spaces|  " GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR "  |somethingelse"),
                      GMAP_QUERY_IGNORE_DEVICE_UPDATED);
-
+    assert_int_equal(gmap_query_flags_from_cstring(GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR),
+                     GMAP_QUERY_HAS_TRACKED_ELEMENTS);
+    assert_int_equal(gmap_query_flags_from_cstring(GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR "|" GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR),
+                     GMAP_QUERY_HAS_TRACKED_ELEMENTS | GMAP_QUERY_IGNORE_DEVICE_UPDATED);
+    assert_int_equal(gmap_query_flags_from_cstring(GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR "|" GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR),
+                     GMAP_QUERY_HAS_TRACKED_ELEMENTS | GMAP_QUERY_IGNORE_DEVICE_UPDATED);
     assert_gmap_query_flags(0, "");
     assert_gmap_query_flags(GMAP_QUERY_IGNORE_DEVICE_UPDATED, GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR);
-    assert_gmap_query_flags(~GMAP_QUERY_IGNORE_DEVICE_UPDATED, "");
+    assert_gmap_query_flags(~(GMAP_QUERY_IGNORE_DEVICE_UPDATED | GMAP_QUERY_HAS_TRACKED_ELEMENTS), "");
+    assert_gmap_query_flags(GMAP_QUERY_HAS_TRACKED_ELEMENTS, GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR);
+    assert_gmap_query_flags(GMAP_QUERY_IGNORE_DEVICE_UPDATED | GMAP_QUERY_HAS_TRACKED_ELEMENTS,
+                            GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR "|" GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR);
 }
 
 void test_gmap_open_query(UNUSED void** state) {
@@ -475,4 +483,25 @@ void test_gmap_close_query_from_callback_one_matching_with_other_query(UNUSED vo
     gmap_query_close(query);
     gmap_query_close(existing_query);
     handle_events();
+}
+
+void test_gmap_open_query_ext_3(UNUSED void** state) {
+    bool retval = false;
+    void* userdata = &retval;
+    gmap_query_t* query = NULL;
+    gmap_query_flags_t retrieved_flags = 0;
+    gmap_query_opts_t opts = {
+        .flags = 0,
+        .tracked_elements = "VendorClassID,IPv4Address.,IPAddress",
+        .user_data = userdata
+    };
+
+    retval = gmap_query_open_ext_3(&query, "ipv4", "test-ext-3", query_cb, &opts);
+    assert_true(retval);
+
+    assert_ptr_equal(userdata, query->data);
+    assert_true(gmap_query_flags(query, &retrieved_flags));
+    assert_int_equal(retrieved_flags, GMAP_QUERY_HAS_TRACKED_ELEMENTS);
+
+    gmap_query_close(query);
 }
