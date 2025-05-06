@@ -105,6 +105,9 @@ gmap_query_flags_t gmap_query_flags_from_cstring(const char* flags) {
         if(strcmp(amxc_string_get(flag_string, 0), GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR) == 0) {
             ret |= GMAP_QUERY_IGNORE_DEVICE_UPDATED;
             continue;
+        } else if(strcmp(amxc_string_get(flag_string, 0), GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR) == 0) {
+            ret |= GMAP_QUERY_HAS_TRACKED_ELEMENTS;
+            continue;
         }
     }
 
@@ -114,18 +117,24 @@ exit:
     return ret;
 }
 
-
 amxc_string_t* gmap_query_flags_string(gmap_query_flags_t flags) {
+    size_t delim = 0;
     amxc_string_t* gmap_flags;
     amxc_string_new(&gmap_flags, flags ? 64 : 0);
 
     if(flags & GMAP_QUERY_IGNORE_DEVICE_UPDATED) {
         amxc_string_append(gmap_flags, GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR, strlen(GMAP_QUERY_IGNORE_DEVICE_UPDATED_STR));
+        delim = 1;
+    }
+    if(flags & GMAP_QUERY_HAS_TRACKED_ELEMENTS) {
+        amxc_string_append(gmap_flags, "|", delim);
+        amxc_string_append(gmap_flags, GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR, strlen(GMAP_QUERY_HAS_TRACKED_ELEMENTS_STR));
+        /* Uncomment when adding extra flags below. */
+        // delim = 1;
     }
 
     return gmap_flags;
 }
-
 
 bool gmap_query_id(const gmap_query_t* gmap_query, uint32_t* id) {
     bool ret = false;
@@ -386,6 +395,24 @@ exit:
     return gmap_query;
 }
 
+static void gmap_query_set_opt_args(amxc_var_t* args, const gmap_query_opts_t* const opts) {
+    when_null(args, exit);
+    when_null(opts, exit);
+
+    if(opts->tracked_elements != NULL) {
+        amxc_var_add_key(cstring_t, args, "tracked_elements", opts->tracked_elements);
+    }
+
+    if(opts->flags != 0) {
+        amxc_string_t* flags_str = gmap_query_flags_string(opts->flags);
+        amxc_var_push(amxc_string_t, amxc_var_add_new_key(args, "flags"), flags_str);
+        amxc_string_delete(&flags_str);
+    }
+
+exit:
+    return;
+}
+
 gmap_query_t* gmap_query_open(const char* expression, const char* name, gmap_query_cb_t fn) {
     return gmap_query_open_ext(expression, name, fn, NULL);
 }
@@ -396,26 +423,40 @@ gmap_query_t* gmap_query_open_ext(const char* expression, const char* name, gmap
     return query;
 }
 
+
 bool gmap_query_open_ext_2(gmap_query_t** query,
                            const char* expression,
                            const char* name,
                            gmap_query_flags_t flags,
                            gmap_query_cb_t fn,
                            void* user_data) {
+    gmap_query_opts_t opts = {
+        .flags = flags,
+        .tracked_elements = NULL,
+        .user_data = user_data
+    };
+    return gmap_query_open_ext_3(query, expression, name, fn, &opts);
+}
+
+bool gmap_query_open_ext_3(gmap_query_t** query,
+                           const char* expression,
+                           const char* name,
+                           gmap_query_cb_t fn,
+                           const gmap_query_opts_t* const opts) {
     gmap_client_side_query_t* collection = NULL;
     int status = -1;
     amxc_var_t args;
     amxc_var_t ret;
-    amxc_var_t* content;
-    amxc_string_t* flags_str = NULL;
-    const amxc_var_t* devices;
+    amxc_var_t* content = NULL;
+    gmap_query_flags_t flags = 0;
+    const amxc_var_t* devices = NULL;
     uint32_t id;
     uint32_t index;
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    SAH_TRACEZ_INFO(ME, "gmap query open: expression: %s name: %s fn: %p data: %p", expression, name, fn, user_data);
+    SAH_TRACEZ_INFO(ME, "gmap query open: expression: %s name: %s fn: %p", expression, name, fn);
     when_null_trace(query, exit, ERROR, "query is NULL");
     *query = NULL;
     when_str_empty_trace(name, exit, ERROR, "name is empty string");
@@ -425,10 +466,7 @@ bool gmap_query_open_ext_2(gmap_query_t** query,
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &args, "expression", expression);
     amxc_var_add_key(cstring_t, &args, "name", name);
-    if(flags != 0) {
-        flags_str = gmap_query_flags_string(flags);
-        amxc_var_push(amxc_string_t, amxc_var_add_new_key(&args, "flags"), flags_str);
-    }
+    gmap_query_set_opt_args(&args, opts);
 
     status = amxb_call(gmap_get_bus_ctx(),
                        "Devices",
@@ -449,7 +487,9 @@ bool gmap_query_open_ext_2(gmap_query_t** query,
     *query = gmap_query_open_internal(expression, index, id, name, fn, flags);
     when_null(*query, exit);
 
-    (*query)->data = user_data;
+    if(opts != NULL) {
+        (*query)->data = opts->user_data;
+    }
     (*query)->refcount = 1;
 
     SAH_TRACEZ_INFO(ME, "query: id:%d  index: %d  fn: %p", (*query)->id, (*query)->index, (*query)->fn);
@@ -480,7 +520,6 @@ bool gmap_query_open_ext_2(gmap_query_t** query,
 exit:
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
-    amxc_string_delete(&flags_str);
     if((query != NULL) && (*query != NULL)) {
         (*query)->refcount = 0;
     }

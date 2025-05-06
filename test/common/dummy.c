@@ -223,6 +223,7 @@ static amxd_status_t _openQuery(UNUSED amxd_object_t* object,
     amxc_var_t* matching_devices = NULL;
     amxc_var_t* ret_flags = NULL;
     amxc_string_t* ret_flags_str = NULL;
+    const char* tracked_elements = GET_CHAR(args, "tracked_elements");
     printf("bob\n");
 
     if(queries == NULL) {
@@ -233,6 +234,9 @@ static amxd_status_t _openQuery(UNUSED amxd_object_t* object,
     query->expression = strdup(GET_CHAR(args, "expression"));
     query->name = strdup(GET_CHAR(args, "name"));
     query->flags = gmap_query_flags_from_cstring(GET_CHAR(args, "flags"));
+    if((tracked_elements != NULL) && (*tracked_elements != 0)) {
+        query->flags |= GMAP_QUERY_HAS_TRACKED_ELEMENTS;
+    }
     assert_non_null(query->expression);
     assert_non_null(query->name);
     printf("query name:%s\n", query->name);
