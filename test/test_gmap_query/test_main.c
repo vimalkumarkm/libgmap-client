@@ -68,6 +68,7 @@ int main(void) {
         cmocka_unit_test(test_gmap_close_query_from_callback_one_matching),
         cmocka_unit_test(test_gmap_close_query_from_callback_two_matching),
         cmocka_unit_test(test_gmap_close_query_from_callback_one_matching_with_other_query),
+        cmocka_unit_test(test_gmap_open_query_ext_3),
     };
     return cmocka_run_group_tests(tests, test_gmap_setup, test_gmap_teardown);
 }
