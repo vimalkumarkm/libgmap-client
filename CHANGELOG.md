@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.0 - 2025-05-20(07:08:53 +0000)
+
+### Other
+
+- [gmap] Reduce amount of device updated events
+
 ## Release v2.1.11 - 2025-03-14(14:27:40 +0000)
 
 ### Other

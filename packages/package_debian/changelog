@@ -1,3 +1,9 @@
+libgmap-client (2.2.0) unstable; urgency=medium
+
+  * [gmap] Reduce amount of device updated events
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 20 May 2025 07:08:53 +0000
+
 libgmap-client (2.1.11) unstable; urgency=medium
 
   * - packet-interceptor segfault on exit
