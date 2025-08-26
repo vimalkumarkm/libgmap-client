@@ -568,13 +568,22 @@ bool gmap_devices_linkRemove(const char* upper, const char* lower, const char* d
     bool retval = false;
     amxc_var_t args;
     amxc_var_init(&args);
-    when_str_empty_trace(upper, exit, ERROR, "NULL/Empty argument");
-    when_str_empty_trace(lower, exit, ERROR, "NULL/Empty argument");
+    /* At least one of 'upper' or 'lower' must be provided.
+     * If 'upper' is NULL/empty, all upper links from 'lower' will be removed.
+     * If 'lower' is NULL/empty, all lower links from 'upper' will be removed.
+     * If both are missing, the call is invalid.
+     */
+    when_true_trace(is_str_null_or_empty(upper) && is_str_null_or_empty(lower),
+                    exit, ERROR, "Invalid arguments: both 'upper' and 'lower' are NULL/Empty (at least one is required)");
     when_str_empty_trace(datasource, exit, ERROR, "NULL/Empty argument");
 
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "upper_device", upper);
-    amxc_var_add_key(cstring_t, &args, "lower_device", lower);
+    if(!is_str_null_or_empty(upper)) {
+        amxc_var_add_key(cstring_t, &args, "upper_device", upper);
+    }
+    if(!is_str_null_or_empty(lower)) {
+        amxc_var_add_key(cstring_t, &args, "lower_device", lower);
+    }
     amxc_var_add_key(cstring_t, &args, "datasource", datasource);
 
     retval = s_call_boolret("linkRemove", &args);
