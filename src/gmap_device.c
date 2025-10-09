@@ -860,15 +860,9 @@ int32_t gmap_delete_instance(const char* key, const char* path, uint32_t index) 
     amxc_var_init(&ret);
     amxc_string_init(&device_path, 0);
 
-    if(index != 0) {
-        amxc_string_appendf(&device_path,
-                            "Devices.Device.%s.%s.%d.",
-                            key, path, index);
-    } else {
-        amxc_string_appendf(&device_path,
-                            "Devices.Device.%s.%s.",
-                            key, path);
-    }
+    amxc_string_appendf(&device_path,
+                        "Devices.Device.%s.%s.",
+                        key, path);
 
     status = amxb_del(gmap_get_bus_ctx(), amxc_string_get(&device_path, 0), index, NULL, &ret, gmap_get_timeout());
 
