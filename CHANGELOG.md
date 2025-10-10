@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.1 - 2025-10-10(07:17:00 +0000)
+
+### Other
+
+- libgmap-client gmap_delete_instance deletes doubly-indexed path
+
 ## Release v2.2.0 - 2025-05-20(07:08:53 +0000)
 
 ### Other
