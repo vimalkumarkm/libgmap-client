@@ -71,10 +71,10 @@
 
 #define ME "libgmap"
 
-
-bool gmap_device_setType(const char* key,
-                         const char* type,
-                         const char* source) {
+static bool s_gmap_device_call_bool_str(const char* key,
+                                        const char* function,
+                                        const char* param,
+                                        const char* value) {
     int status = 0;
     bool retval = false;
     amxc_var_t args;
@@ -86,16 +86,17 @@ bool gmap_device_setType(const char* key,
     amxc_string_init(&obj_path, 0);
 
     when_str_empty_status(key, exit, retval = false);
-    when_str_empty_status(type, exit, retval = false);
+    when_str_empty_status(function, exit, retval = false);
+    when_str_empty_status(param, exit, retval = false);
+    when_str_empty_status(value, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "type", type);
-    amxc_var_add_key(cstring_t, &args, "source", source);
+    amxc_var_add_key(cstring_t, &args, param, value);
 
     status = amxb_call(gmap_get_bus_ctx(),
                        amxc_string_get(&obj_path, 0),
-                       "setType",
+                       function,
                        &args,
                        &ret,
                        gmap_get_timeout());
@@ -114,8 +115,12 @@ exit:
     return retval;
 }
 
-bool gmap_device_removeName(const char* key,
-                            const char* source) {
+static bool s_gmap_device_call_bool_str_str(const char* key,
+                                            const char* function,
+                                            const char* param1,
+                                            const char* value1,
+                                            const char* param2,
+                                            const char* value2) {
     int status = 0;
     bool retval = false;
     amxc_var_t args;
@@ -127,14 +132,20 @@ bool gmap_device_removeName(const char* key,
     amxc_string_init(&obj_path, 0);
 
     when_str_empty_status(key, exit, retval = false);
+    when_str_empty_status(function, exit, retval = false);
+    when_str_empty_status(param1, exit, retval = false);
+    when_str_empty_status(value1, exit, retval = false);
+    when_str_empty_status(param2, exit, retval = false);
+    when_str_empty_status(value2, exit, retval = false);
 
     amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "source", source);
+    amxc_var_add_key(cstring_t, &args, param1, value1);
+    amxc_var_add_key(cstring_t, &args, param2, value2);
 
     status = amxb_call(gmap_get_bus_ctx(),
                        amxc_string_get(&obj_path, 0),
-                       "removeName",
+                       function,
                        &args,
                        &ret,
                        gmap_get_timeout());
@@ -144,54 +155,36 @@ bool gmap_device_removeName(const char* key,
     } else {
         retval = amxc_var_dyncast(bool, &ret);
     }
+
 exit:
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
     amxc_string_clean(&obj_path);
 
     return retval;
+}
+
+
+bool gmap_device_setType(const char* key,
+                         const char* type,
+                         const char* source) {
+    return s_gmap_device_call_bool_str_str(key, "setType",
+                                           "type", type,
+                                           "source", source);
+}
+
+bool gmap_device_removeName(const char* key,
+                            const char* source) {
+    return s_gmap_device_call_bool_str(key, "removeName",
+                                       "source", source);
 }
 
 bool gmap_device_setName(const char* key,
                          const char* name,
                          const char* source) {
-    int status = 0;
-    bool retval = false;
-    amxc_var_t args;
-    amxc_var_t ret;
-    amxc_string_t obj_path;
-
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-    amxc_string_init(&obj_path, 0);
-
-    when_str_empty_status(key, exit, retval = false);
-    when_str_empty_status(name, exit, retval = false);
-
-    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "name", name);
-    amxc_var_add_key(cstring_t, &args, "source", source);
-
-    status = amxb_call(gmap_get_bus_ctx(),
-                       amxc_string_get(&obj_path, 0),
-                       "setName",
-                       &args,
-                       &ret,
-                       gmap_get_timeout());
-
-    if(status != 0) {
-        retval = false;
-    } else {
-        retval = amxc_var_dyncast(bool, &ret);
-    }
-
-exit:
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-    amxc_string_clean(&obj_path);
-
-    return retval;
+    return s_gmap_device_call_bool_str_str(key, "setName",
+                                           "name", name,
+                                           "source", source);
 }
 
 bool gmap_device_setActive(const char* key,
@@ -443,113 +436,18 @@ exit:
 }
 
 bool gmap_device_setAlternative(const char* master, const char* alternative) {
-    int status = 0;
-    bool retval = true;
-    amxc_var_t args;
-    amxc_var_t ret;
-    amxc_string_t obj_path;
-
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-    amxc_string_init(&obj_path, 0);
-
-    when_str_empty_status(master, exit, retval = false);
-
-    amxc_string_appendf(&obj_path, "Devices.Device.%s", master);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "alternative", alternative);
-
-    status = amxb_call(gmap_get_bus_ctx(),
-                       amxc_string_get(&obj_path, 0),
-                       "setAlternative",
-                       &args,
-                       &ret,
-                       gmap_get_timeout());
-
-    if(status != 0) {
-        retval = false;
-    }
-
-exit:
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-    amxc_string_clean(&obj_path);
-
-    return retval;
+    return s_gmap_device_call_bool_str(master, "setAlternative",
+                                       "alternative", alternative);
 }
 
 bool gmap_device_removeAlternative(const char* master, const char* alternative) {
-    int status = 0;
-    bool retval = true;
-    amxc_var_t args;
-    amxc_var_t ret;
-    amxc_string_t obj_path;
-
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-    amxc_string_init(&obj_path, 0);
-
-    when_str_empty_status(master, exit, retval = false);
-
-    amxc_string_appendf(&obj_path, "Devices.Device.%s", master);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "alternative", alternative);
-
-    status = amxb_call(gmap_get_bus_ctx(),
-                       amxc_string_get(&obj_path, 0),
-                       "removeAlternative",
-                       &args,
-                       &ret,
-                       gmap_get_timeout());
-
-    if(status != 0) {
-        retval = false;
-    }
-
-exit:
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-    amxc_string_clean(&obj_path);
-
-    return retval;
+    return s_gmap_device_call_bool_str(master, "removeAlternative",
+                                       "alternative", alternative);
 }
 
 bool gmap_device_isAlternative(const char* master, const char* alternative) {
-    int status = 0;
-    bool retval = false;
-    amxc_var_t args;
-    amxc_var_t ret;
-    amxc_string_t obj_path;
-
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-    amxc_string_init(&obj_path, 0);
-
-    when_str_empty_status(master, exit, retval = false);
-
-    amxc_string_appendf(&obj_path, "Devices.Device.%s", master);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "alternative", alternative);
-
-    status = amxb_call(gmap_get_bus_ctx(),
-                       amxc_string_get(&obj_path, 0),
-                       "isAlternative",
-                       &args,
-                       &ret,
-                       gmap_get_timeout());
-
-    if(status != 0) {
-        retval = false;
-    } else {
-        retval = amxc_var_dyncast(bool, amxc_var_get_first(&ret));
-    }
-
-exit:
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-    amxc_string_clean(&obj_path);
-
-    return retval;
+    return s_gmap_device_call_bool_str(master, "isAlternative",
+                                       "alternative", alternative);
 }
 
 bool gmap_device_setAlternativeRules(const char* key, amxc_var_t* rules) {
@@ -915,44 +813,9 @@ int32_t gmap_set_subobject_instance(const char* key, const char* path, amxc_var_
 }
 
 bool gmap_device_isLinkedTo(const char* key, const char* device, gmap_traverse_mode_t mode) {
-    int status = 0;
-    amxc_string_t obj_path;
-    amxc_var_t args;
-    amxc_var_t ret;
-    bool retval = false;
-    const char* modestring = NULL;
+    const char* modestring = gmap_traverse_string(mode);
 
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-    amxc_string_init(&obj_path, 0);
-
-    when_str_empty(key, exit);
-    when_str_empty(device, exit);
-
-    modestring = gmap_traverse_string(mode);
-
-    amxc_string_appendf(&obj_path, "Devices.Device.%s", key);
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "device", device);
-    amxc_var_add_key(cstring_t, &args, "traverse", modestring);
-
-    status = amxb_call(gmap_get_bus_ctx(),
-                       amxc_string_get(&obj_path, 0),
-                       "isLinkedTo",
-                       &args,
-                       &ret,
-                       gmap_get_timeout());
-
-    if(status != 0) {
-        retval = false;
-    } else {
-        retval = amxc_var_dyncast(bool, amxc_var_get_first(&ret));
-    }
-
-exit:
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-    amxc_string_clean(&obj_path);
-
-    return retval;
+    return s_gmap_device_call_bool_str_str(key, "isLinkedTo",
+                                           "device", device,
+                                           "traverse", modestring);
 }
