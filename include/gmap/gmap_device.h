@@ -169,6 +169,12 @@ bool gmap_device_setName(const char* key,
                          const char* name,
                          const char* source);
 
+bool gmap_device_removeAssociatedDevice(const char* key,
+                                        const char* source);
+bool gmap_device_setAssociatedDevice(const char* key,
+                                     const char* associated_device,
+                                     const char* source);
+
 bool gmap_device_setActive(const char* key,
                            bool active,
                            const char* source,

@@ -187,6 +187,20 @@ bool gmap_device_setName(const char* key,
                                            "source", source);
 }
 
+bool gmap_device_removeAssociatedDevice(const char* key,
+                                        const char* source) {
+    return s_gmap_device_call_bool_str(key, "removeAssociatedDevice",
+                                       "source", source);
+}
+
+bool gmap_device_setAssociatedDevice(const char* key,
+                                     const char* associated_device,
+                                     const char* source) {
+    return s_gmap_device_call_bool_str_str(key, "setAssociatedDevice",
+                                           "associatedDevice", associated_device,
+                                           "source", source);
+}
+
 bool gmap_device_setActive(const char* key,
                            bool active,
                            const char* source,
