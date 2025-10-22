@@ -72,19 +72,12 @@
 #include "test_gmap_function.h"
 #include "gmap/gmap.h"
 
-static unsigned int event_rcvd_cb1;
-static unsigned int event_rcvd_cb2;
-static unsigned int event_rcvd_cb3;
 
 int test_gmap_setup(void** state) {
     amxut_bus_setup(state);
     mock_init_gmap();
 
     gmap_client_init(amxut_bus_ctx());
-
-    event_rcvd_cb1 = 0;
-    event_rcvd_cb2 = 0;
-    event_rcvd_cb3 = 0;
 
     return amxd_status_ok;
 }
@@ -94,43 +87,6 @@ int test_gmap_teardown(void** state) {
 
     return amxut_bus_teardown(state);
 }
-
-#if 0
-static void event_cb1(const char* key, uint32_t event_id, const amxc_var_t* data) {
-    printf("key: %s event_id:%d\n", key, event_id);
-    amxc_var_dump(data, STDOUT_FILENO);
-    assert_int_equal(event_id, GMAP_EVENT);
-    assert_int_equal(1, amxc_var_get_const_uint32_t(data));
-    event_rcvd_cb1 += 1;
-}
-
-static void event_cb2(const char* key, uint32_t event_id, const amxc_var_t* data) {
-    printf("key: %s event_id:%d\n", key, event_id);
-    amxc_var_dump(data, STDOUT_FILENO);
-    assert_int_equal(event_id, GMAP_EVENT);
-    assert_int_equal(1, amxc_var_get_const_uint32_t(data));
-    event_rcvd_cb2 += 1;
-}
-
-static void event_cb3(const char* key, uint32_t event_id, const amxc_var_t* data) {
-    printf("key: %s event_id:%d\n", key, event_id);
-    amxc_var_dump(data, STDOUT_FILENO);
-    assert_int_equal(event_id, GMAP_EVENT_CB3);
-    assert_int_equal(3, amxc_var_get_const_uint32_t(data));
-    event_rcvd_cb3 += 1;
-}
-
-#endif
-
-/*
-   bool gmap_device_is_function_implemented(const char* key, const char* sub_object, const char* function);
-   bool gmap_device_set_function(const char* key,  const char* sub_object, const char* function, const char* module, gmap_function_handler_t fn, amxc_var_t* data);
-   bool gmap_device_remove_function(const char* key, const char* sub_object, const char* function);
-   void gmap_device_function_done(uint32_t id, amxd_status_t state, amxc_var_t* retval);
-   void gmap_device_removeFunctionModule(const char* module);
-   void gmap_device_removeFunctions(const char* key);
-
- */
 
 static amxd_status_t dummy_handler(UNUSED amxc_var_t* device,
                                    UNUSED amxc_var_t* args,
@@ -298,76 +254,3 @@ void test_gmap_remove_functions(UNUSED void** state) {
     gmap_device_removeFunctions("dummy");
     amxut_bus_handle_events();
 }
-
-
-#if 0
-void test_gmap_event_handler(UNUSED void** state) {
-
-    amxc_var_t event_data1;
-    amxc_var_t event_data3;
-
-    amxc_var_init(&event_data1);
-    amxc_var_set(uint32_t, &event_data1, 1);
-
-    amxc_var_init(&event_data3);
-    amxc_var_set(uint32_t, &event_data3, 3);
-
-    bool res = false;
-
-    /* invalid add handlers */
-
-    /* invalid test 1, call back is NULL */
-    res = gmap_event_addHandler(GMAP_EVENT, NULL);
-    assert_false(res);
-
-    res = gmap_event_addHandler(GMAP_EVENT, event_cb1);
-    assert_true(res);
-
-    amxut_bus_handle_events();
-
-    /*already exist, returns true */
-    res = gmap_event_addHandler(GMAP_EVENT, event_cb1);
-    assert_true(res);
-
-    res = gmap_event_addHandler(GMAP_EVENT, event_cb2);
-    assert_true(res);
-
-    gmap_event_send("dummy", GMAP_EVENT, "", &event_data1);
-    amxut_bus_handle_events();
-    assert_int_equal(event_rcvd_cb1, 1);
-    assert_int_equal(event_rcvd_cb2, 1);
-    assert_int_equal(event_rcvd_cb3, 0);
-
-    event_rcvd_cb1 = 0;
-    event_rcvd_cb2 = 0;
-
-    gmap_event_send("dummy", GMAP_EVENT_CB3, "", &event_data3);
-
-    amxut_bus_handle_events();
-
-    assert_int_equal(event_rcvd_cb1, 0);
-    assert_int_equal(event_rcvd_cb2, 0);
-    assert_int_equal(event_rcvd_cb3, 0);
-
-    res = gmap_event_addHandler(GMAP_EVENT_CB3, event_cb3);
-    assert_true(res);
-
-    gmap_event_send("dummy", GMAP_EVENT_CB3, "", &event_data3);
-
-    amxut_bus_handle_events();
-
-    assert_int_equal(event_rcvd_cb1, 0);
-    assert_int_equal(event_rcvd_cb2, 0);
-    assert_int_equal(event_rcvd_cb3, 1);
-
-    gmap_event_removeHandler(GMAP_EVENT, event_cb1);
-    gmap_event_removeHandler(GMAP_EVENT, event_cb2);
-    gmap_event_removeHandler(GMAP_EVENT_CB3, event_cb3);
-    gmap_event_removeHandler(GMAP_EVENT, event_cb1);
-
-    amxut_bus_handle_events();
-
-    amxc_var_clean(&event_data1);
-    amxc_var_clean(&event_data3);
-}
-#endif
