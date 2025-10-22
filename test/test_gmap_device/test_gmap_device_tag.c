@@ -57,36 +57,63 @@
 
 
 void test_gmap_set_tag(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
 
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "setTag", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
-    will_return(__wrap_amxb_call, 0);
-    assert_true(gmap_device_setTag("myDevice", "tags", NULL, gmap_traverse_down));
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "tag", "tags");
+    amxc_var_add_key(cstring_t, &expected_args, "traverse", "this");
+    test_gmap_expect_amxb_call_args(&expected_args);
 
+    will_return(__wrap_amxb_call, 0);
+    assert_true(gmap_device_setTag("myDevice", "tags", NULL, gmap_traverse_this));
+
+    amxc_var_clean(&expected_args);
 }
 
 
 void test_gmap_has_tag(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "hasTag", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "tag", "other tags");
+    amxc_var_add_key(cstring_t, &expected_args, "traverse", "down_exclusive");
+    test_gmap_expect_amxb_call_args(&expected_args);
+
     will_return(__wrap_amxb_call, 0);
-    assert_true(gmap_device_hasTag("myDevice", "tags", NULL, gmap_traverse_down));
+    assert_true(gmap_device_hasTag("myDevice", "other tags", NULL, gmap_traverse_down_exclusive));
+
+    amxc_var_clean(&expected_args);
 }
 
 
 void test_gmap_clear_tag(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "clearTag", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
-    will_return(__wrap_amxb_call, 0);
-    assert_true(gmap_device_clearTag("myDevice", "tags", NULL, gmap_traverse_down));
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "tag", "mac moca ethernet");
+    amxc_var_add_key(cstring_t, &expected_args, "traverse", "one_up_exclusive");
+    test_gmap_expect_amxb_call_args(&expected_args);
 
+    will_return(__wrap_amxb_call, 0);
+    assert_true(gmap_device_clearTag("myDevice", "mac moca ethernet", NULL, gmap_traverse_one_up_exclusive));
+
+    amxc_var_clean(&expected_args);
 }
