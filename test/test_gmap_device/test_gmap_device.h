@@ -110,6 +110,9 @@ void test_gmap_set_name(void** state);
 void test_gmap_remove_name(void** state);
 void test_gmap_set_active(void** state);
 
+void test_gmap_set_associated_device(void** state);
+void test_gmap_remove_associated_device(void** state);
+
 void test_gmap_set_tag(void** state);
 void test_gmap_has_tag(void** state);
 void test_gmap_clear_tag(void** state);

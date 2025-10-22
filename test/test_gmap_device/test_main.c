@@ -70,6 +70,8 @@ int main(void) {
         cmocka_unit_test(test_gmap_device_key_object_prefix),
         cmocka_unit_test(test_internal_traverse_mode_string_conversions),
 
+        cmocka_unit_test(test_gmap_set_associated_device),
+        cmocka_unit_test(test_gmap_remove_associated_device),
 
         cmocka_unit_test(test_gmap_set_tag),
         cmocka_unit_test(test_gmap_clear_tag),
