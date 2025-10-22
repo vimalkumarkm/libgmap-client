@@ -56,14 +56,12 @@
 #include "test_gmap_device.h"
 
 
-static amxb_bus_ctx_t dummy;
-
 void test_gmap_set_alternative_rules(UNUSED void** state) {
 
     amxc_var_t rules;
     amxc_var_init(&rules);
     amxc_var_set_type(&rules, AMXC_VAR_ID_LIST);
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "setAlternativeRules", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
@@ -76,7 +74,7 @@ void test_gmap_set_alternative_rules(UNUSED void** state) {
 
 
 void test_gmap_remove_alternative_rules(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "removeAlternativeRules", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);

@@ -68,35 +68,34 @@
 #include <amxd/amxd_transaction.h>
 #include <amxb/amxb.h>
 
-#include "mock.h"
+#include "../common/mock.h"
 #include "test_gmap_event.h"
 #include "gmap/gmap.h"
 
 #define GMAP_EVENT 1300
 #define GMAP_EVENT_CB3 1400
 
-static amxd_dm_t dm;
-static amxo_parser_t parser;
-static amxb_bus_ctx_t* bus_ctx;
 static unsigned int event_rcvd_cb1;
 static unsigned int event_rcvd_cb2;
 static unsigned int event_rcvd_cb3;
 
-int test_gmap_setup(UNUSED void** state) {
-    printf("test setup\n");
-    test_init_dummy_dm(&dm, &parser);
-    bus_ctx = amxb_be_who_has("Devices");
-    gmap_client_init(bus_ctx);
+int test_gmap_setup(void** state) {
+    amxut_bus_setup(state);
+    mock_init_gmap();
+
+    gmap_client_init(amxut_bus_ctx());
+
     event_rcvd_cb1 = 0;
     event_rcvd_cb2 = 0;
     event_rcvd_cb3 = 0;
-    handle_events();
-    return 0;
+
+    return amxd_status_ok;
 }
 
-int test_gmap_teardown(UNUSED void** state) {
-    test_clean_dummy_dm(&dm, &parser);
-    return 0;
+int test_gmap_teardown(void** state) {
+    mock_clean_gmap();
+
+    return amxut_bus_teardown(state);
 }
 
 static void event_cb1(const char* key, uint32_t event_id, const amxc_var_t* data) {
@@ -146,7 +145,7 @@ void test_gmap_event_handler(UNUSED void** state) {
     res = gmap_event_addHandler(GMAP_EVENT, event_cb1);
     assert_true(res);
 
-    handle_events();
+    amxut_bus_handle_events();
 
     /*already exist, returns true */
     res = gmap_event_addHandler(GMAP_EVENT, event_cb1);
@@ -156,7 +155,7 @@ void test_gmap_event_handler(UNUSED void** state) {
     assert_true(res);
 
     gmap_event_send("dummy", GMAP_EVENT, "", &event_data1);
-    handle_events();
+    amxut_bus_handle_events();
     assert_int_equal(event_rcvd_cb1, 1);
     assert_int_equal(event_rcvd_cb2, 1);
     assert_int_equal(event_rcvd_cb3, 0);
@@ -166,7 +165,7 @@ void test_gmap_event_handler(UNUSED void** state) {
 
     gmap_event_send("dummy", GMAP_EVENT_CB3, "", &event_data3);
 
-    handle_events();
+    amxut_bus_handle_events();
 
     assert_int_equal(event_rcvd_cb1, 0);
     assert_int_equal(event_rcvd_cb2, 0);
@@ -177,7 +176,7 @@ void test_gmap_event_handler(UNUSED void** state) {
 
     gmap_event_send("dummy", GMAP_EVENT_CB3, "", &event_data3);
 
-    handle_events();
+    amxut_bus_handle_events();
 
     assert_int_equal(event_rcvd_cb1, 0);
     assert_int_equal(event_rcvd_cb2, 0);
@@ -188,7 +187,7 @@ void test_gmap_event_handler(UNUSED void** state) {
     gmap_event_removeHandler(GMAP_EVENT_CB3, event_cb3);
     gmap_event_removeHandler(GMAP_EVENT, event_cb1);
 
-    handle_events();
+    amxut_bus_handle_events();
 
     amxc_var_clean(&event_data1);
     amxc_var_clean(&event_data3);

@@ -69,12 +69,10 @@
 
 #include "test_gmap_devices.h"
 
-#define UNUSED __attribute__((unused))
 
 test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_ok = {.c_retval = AMXB_STATUS_OK};
 test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_error = {.c_retval = AMXB_ERROR_INTERNAL};
 
-static amxb_bus_ctx_t dummy;
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      const char* object,
@@ -123,22 +121,17 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
     return mockdata->c_retval;
 }
 
-int test_gmap_setup(UNUSED void** state) {
-    sahTraceOpen("test", TRACE_TYPE_STDERR);
-    sahTraceSetLevel(TRACE_LEVEL_ERROR);
-    sahTraceSetTimeFormat(TRACE_TIME_APP_SECONDS);
+int test_gmap_setup(void** state) {
+    amxut_bus_setup(state);
+    mock_init_gmap();
 
-    gmap_client_init(&dummy);
+    gmap_client_init(amxut_bus_ctx());
 
-    return 0;
+    return amxd_status_ok;
 }
 
-int test_gmap_teardown(UNUSED void** state) {
-    sahTraceClose();
+int test_gmap_teardown(void** state) {
+    mock_clean_gmap();
 
-    return 0;
-}
-
-amxb_bus_ctx_t* test_gmap_get_bus_ctx(void) {
-    return &dummy;
+    return amxut_bus_teardown(state);
 }

@@ -76,28 +76,19 @@
 #include <gmap/gmap.h>
 
 
-/**********************************************************
-* Variable declarations
-**********************************************************/
-static amxd_dm_t dm;
-static amxo_parser_t parser;
-static amxb_bus_ctx_t* bus_ctx = NULL;
+int test_gmap_add_instance_setup(void** state) {
+    amxut_bus_setup(state);
+    mock_init_gmap();
 
-
-int test_gmap_add_instance_setup(AMXB_UNUSED void** state) {
-    test_init_dummy_dm(&dm, &parser);
-
-    bus_ctx = amxb_be_who_has("Devices");
-    gmap_client_init(bus_ctx);
+    gmap_client_init(amxut_bus_ctx());
 
     return amxd_status_ok;
 }
 
-int test_gmap_add_instance_teardown(AMXB_UNUSED void** state) {
-    test_clean_dummy_dm(&dm, &parser);
-    bus_ctx = NULL;
+int test_gmap_add_instance_teardown(void** state) {
+    mock_clean_gmap();
 
-    return amxd_status_ok;
+    return amxut_bus_teardown(state);
 }
 
 void test_gmap_add_instance_without_params(AMXB_UNUSED void** state) {
@@ -110,7 +101,7 @@ void test_gmap_add_instance_without_params(AMXB_UNUSED void** state) {
     index = gmap_add_instance("dummy", "IPv4Address.", NULL);
 
     amxc_string_appendf(&inst_path, "Devices.Device.dummy.IPv4Address.%d", index);
-    instance = amxd_dm_findf(&dm, amxc_string_get(&inst_path, 0));
+    instance = amxd_dm_findf(amxut_bus_dm(), amxc_string_get(&inst_path, 0));
     assert_non_null(instance);
 
     amxc_string_clean(&inst_path);
@@ -136,7 +127,7 @@ void test_gmap_add_instance_with_params(AMXB_UNUSED void** state) {
     index = gmap_add_instance("dummy", "IPv4Address.", &params);
 
     amxc_string_appendf(&inst_path, "Devices.Device.dummy.IPv4Address.%d", index);
-    instance = amxd_dm_findf(&dm, amxc_string_get(&inst_path, 0));
+    instance = amxd_dm_findf(amxut_bus_dm(), amxc_string_get(&inst_path, 0));
     assert_non_null(instance);
 
     address_source = amxd_object_get_value(cstring_t, instance, "AddressSource", NULL);
