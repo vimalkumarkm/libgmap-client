@@ -55,10 +55,8 @@
 
 #include "test_gmap_device.h"
 
-static amxb_bus_ctx_t dummy;
-
 void test_gmap_set_name(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 2);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 2);
     expect_string_count(__wrap_amxb_call, method, "setName", 2);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
@@ -78,7 +76,7 @@ void test_gmap_set_name(UNUSED void** state) {
 
 
 void test_gmap_remove_name(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 2);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 2);
     expect_string_count(__wrap_amxb_call, method, "removeName", 2);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);

@@ -69,10 +69,7 @@
 
 #include "test_gmap_device.h"
 
-#define UNUSED __attribute__((unused))
 
-
-static amxb_bus_ctx_t dummy;
 static amxc_var_t* amxb_call_expected_args = NULL;
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
@@ -111,14 +108,19 @@ void test_gmap_expect_amxb_call_args(amxc_var_t* args) {
     expect_function_call(__wrap_amxb_call);
 }
 
-int test_gmap_setup(UNUSED void** state) {
-    gmap_client_init(&dummy);
+int test_gmap_setup(void** state) {
+    amxut_bus_setup(state);
+    mock_init_gmap();
 
-    return 0;
+    gmap_client_init(amxut_bus_ctx());
+
+    return amxd_status_ok;
 }
 
-amxb_bus_ctx_t* test_gmap_get_bus_ctx(void) {
-    return &dummy;
+int test_gmap_teardown(void** state) {
+    mock_clean_gmap();
+
+    return amxut_bus_teardown(state);
 }
 
 void test_gmap_device_key_object_prefix(UNUSED void** state) {

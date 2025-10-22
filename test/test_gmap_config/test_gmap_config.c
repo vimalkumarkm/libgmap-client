@@ -66,12 +66,9 @@
 #include <gmap/gmap.h>
 #include <gmap/gmap_config.h>
 
+#include "../common/mock.h"
 #include "test_gmap_config.h"
 
-#define UNUSED __attribute__((unused))
-
-
-static amxb_bus_ctx_t dummy;
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      const char* object,
@@ -90,12 +87,17 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
     return (int) mock();
 }
 
-int test_gmap_setup(UNUSED void** state) {
-    gmap_client_init(&dummy);
+int test_gmap_setup(void** state) {
+    amxut_bus_setup(state);
+    mock_init_gmap();
 
-    return 0;
+    gmap_client_init(amxut_bus_ctx());
+
+    return amxd_status_ok;
 }
 
-amxb_bus_ctx_t* test_gmap_get_bus_ctx(void) {
-    return &dummy;
+int test_gmap_teardown(void** state) {
+    mock_clean_gmap();
+
+    return amxut_bus_teardown(state);
 }

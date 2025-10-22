@@ -55,8 +55,6 @@
 
 #include "test_gmap_device.h"
 
-static amxb_bus_ctx_t dummy;
-
 void test_gmap_device_get(UNUSED void** state) {
     amxc_var_t* result = NULL;
     amxc_var_t expected_args;
@@ -66,7 +64,7 @@ void test_gmap_device_get(UNUSED void** state) {
     amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &expected_args, "flags", GMAP_INCLUDE_ALTERNATIVES_STR);
 
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "get", 1);
     test_gmap_expect_amxb_call_args(&expected_args);
@@ -83,7 +81,7 @@ void test_gmap_device_get(UNUSED void** state) {
     // The 'flags' argument is left to the default, which may be unexpected.
     //amxc_var_add_key(cstring_t, &expected_args, "flags", "");
 
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "get", 1);
     test_gmap_expect_amxb_call_args(&expected_args);
@@ -107,7 +105,7 @@ void test_gmap_device_set(UNUSED void** state) {
 
     amxc_var_add_key(cstring_t, &values, "testparam", "testvalue");
 
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "set", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);

@@ -55,10 +55,9 @@
 
 #include "test_gmap_device.h"
 
-static amxb_bus_ctx_t dummy;
 
 void test_gmap_set_active(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 3);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 3);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 3);
     expect_string_count(__wrap_amxb_call, method, "setActive", 3);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 3);

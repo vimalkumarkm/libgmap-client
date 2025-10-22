@@ -71,16 +71,13 @@
 #include <amxb/amxb_register.h>
 #include <amxb/amxb_be.h>
 #include <amxb/amxb_connect.h>
+#include <amxut/amxut_bus.h>
+#include <amxut/amxut_dm.h>
 
 
-// dummy backend functions
-int test_register_dummy_be(void);
-int test_unregister_dummy_be(void);
-void connection_read(UNUSED int fd, UNUSED void* priv);
-
-void test_init_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser);
-void test_clean_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser);
-
-void handle_events(void);
+/** Initialize the gmap data model, must be called after amxut is initialized. */
+void mock_init_gmap(void);
+/** Clean the gmap data model */
+void mock_clean_gmap(void);
 
 #endif // __COMMON_MOCK_H__

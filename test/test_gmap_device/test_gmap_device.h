@@ -70,9 +70,9 @@
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_devices_flags.h>
 
-#define UNUSED __attribute__((unused))
+#include "../common/mock.h"
 
-amxb_bus_ctx_t* test_gmap_get_bus_ctx(void);
+#define UNUSED __attribute__((unused))
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      const char* object,
@@ -98,6 +98,7 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
 void test_gmap_expect_amxb_call_args(amxc_var_t* args);
 
 int test_gmap_setup(void** state);
+int test_gmap_teardown(void** state);
 
 void test_gmap_set_type(void** state);
 void test_gmap_set_name(void** state);

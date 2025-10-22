@@ -1,5 +1,6 @@
 variables:
   PC_PACKAGE_DEPS: libamxc libamxp libamxb sah-lib-sahtrace-dev
+  TEST_DEPS: "libamxut amxb-dummy"
   PC_DOC_CHECK: "off"
   BUILD_TARGET: libgmap-client
 

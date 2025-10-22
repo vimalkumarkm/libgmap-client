@@ -56,11 +56,9 @@
 #include "test_gmap_device.h"
 
 
-static amxb_bus_ctx_t dummy;
-
 void test_gmap_set_alternative(UNUSED void** state) {
 
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "setAlternative", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
@@ -72,7 +70,7 @@ void test_gmap_set_alternative(UNUSED void** state) {
 
 
 void test_gmap_remove_alternative(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "removeAlternative", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
@@ -84,7 +82,7 @@ void test_gmap_remove_alternative(UNUSED void** state) {
 
 
 void test_gmap_is_alternative(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 1);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "isAlternative", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);

@@ -70,7 +70,7 @@
 #include <gmap/gmap_devices.h>
 #include <gmap/gmap_devices_flags.h>
 
-#define UNUSED __attribute__((unused))
+#include "../common/mock.h"
 
 /** opaque */
 typedef struct {
@@ -92,8 +92,6 @@ typedef struct {
 
 extern test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_ok;
 extern test_amxb_call_mockdata_t test_amxb_call_mockdata_return_c_error;
-
-amxb_bus_ctx_t* test_gmap_get_bus_ctx(void);
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      const char* object,

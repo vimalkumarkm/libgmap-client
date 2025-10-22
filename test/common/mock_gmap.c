@@ -90,18 +90,10 @@ typedef struct {
     char* tags;
 } dummy_device_t;
 
-static const char* const odl_mock_gmap = "../common/mock_gmap.odl";
-static amxd_dm_t* dummy_dm = NULL;
+static amxd_dm_t* gmap_bus_dm = NULL;
 static amxc_htable_t* queries = NULL;
 static amxc_htable_t* devices = NULL;
 
-
-void handle_events(void) {
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
 
 static amxd_status_t _dummy_bool(UNUSED amxd_object_t* object,
                                  UNUSED amxd_function_t* func,
@@ -247,11 +239,11 @@ static amxd_status_t _openQuery(UNUSED amxd_object_t* object,
     amxd_trans_set_value(cstring_t, &trans, "Expression", query->expression);
     amxd_trans_set_value(cstring_t, &trans, "Name", query->name);
     amxd_trans_set_value(uint32_t, &trans, "Flags", query->flags);
-    assert_int_equal(amxd_trans_apply(&trans, dummy_dm), 0);
+    assert_int_equal(amxd_trans_apply(&trans, gmap_bus_dm), 0);
     amxd_trans_clean(&trans);
-    handle_events();
+    amxut_bus_handle_events();
 
-    query_obj = amxd_dm_findf(dummy_dm, "Devices.Query.%s.", query->name);
+    query_obj = amxd_dm_findf(gmap_bus_dm, "Devices.Query.%s.", query->name);
     assert_non_null(query_obj);
     query->index = amxd_object_get_index(query_obj);
     printf("query index: %d\n", query->index);
@@ -297,7 +289,7 @@ static amxd_status_t _closeQuery(amxd_object_t* object,
         amxd_trans_init(&trans);
         amxd_trans_select_pathf(&trans, "Devices.Query.");
         amxd_trans_del_inst(&trans, q->index, 0);
-        assert_int_equal(amxd_trans_apply(&trans, dummy_dm), 0);
+        assert_int_equal(amxd_trans_apply(&trans, gmap_bus_dm), 0);
         amxd_trans_clean(&trans);
 
         amxc_htable_it_clean(&q->it, NULL);
@@ -337,7 +329,7 @@ static amxd_status_t _notify(UNUSED amxd_object_t* object,
                      (amxc_var_t*) &sig_data,
                      "Key", key);
     printf("emit gmap_event key:%s \n", key);
-    device_obj = amxd_dm_findf(dummy_dm, "Devices.Device.%s.", "dummy");
+    device_obj = amxd_dm_findf(gmap_bus_dm, "Devices.Device.%s.", "dummy");
     assert_non_null(device_obj);
     amxd_object_emit_signal(device_obj, "gmap_event", &sig_data);
     amxc_var_clean(&sig_data);
@@ -375,48 +367,33 @@ static amxd_status_t _csiFinished(UNUSED amxd_object_t* object,
     return amxd_status_ok;
 }
 
+void mock_init_gmap(void) {
+    amxb_bus_ctx_t* bus_ctx = amxut_bus_ctx();
+    amxd_dm_t* bus_dm = amxut_bus_dm();
+    amxo_parser_t* bus_parser = amxut_bus_parser();
 
-static void test_init_dummy_fn_resolvers(amxo_parser_t* parser) {
-    amxo_resolver_ftab_add(parser, "openQuery", AMXO_FUNC(_openQuery));
-    amxo_resolver_ftab_add(parser, "closeQuery", AMXO_FUNC(_closeQuery));
-    amxo_resolver_ftab_add(parser, "createDevice", AMXO_FUNC(_createDevice));
-    amxo_resolver_ftab_add(parser, "destroyDevice", AMXO_FUNC(_destroyDevice));
-    amxo_resolver_ftab_add(parser, "matchingDevices", AMXO_FUNC(_matchingDevices));
-    amxo_resolver_ftab_add(parser, "notify", AMXO_FUNC(_notify));
-    amxo_resolver_ftab_add(parser, "setFunction", AMXO_FUNC(_setFunction));
-    amxo_resolver_ftab_add(parser, "removeFunction", AMXO_FUNC(_removeFunction));
-    amxo_resolver_ftab_add(parser, "isImplemented", AMXO_FUNC(_isImplemented));
-    amxo_resolver_ftab_add(parser, "csiFinished", AMXO_FUNC(_csiFinished));
+    assert_non_null(bus_ctx);
+    assert_non_null(bus_dm);
+    assert_non_null(bus_parser);
+
+    gmap_bus_dm = bus_dm;
+
+    amxo_resolver_ftab_add(bus_parser, "openQuery", AMXO_FUNC(_openQuery));
+    amxo_resolver_ftab_add(bus_parser, "closeQuery", AMXO_FUNC(_closeQuery));
+    amxo_resolver_ftab_add(bus_parser, "createDevice", AMXO_FUNC(_createDevice));
+    amxo_resolver_ftab_add(bus_parser, "destroyDevice", AMXO_FUNC(_destroyDevice));
+    amxo_resolver_ftab_add(bus_parser, "matchingDevices", AMXO_FUNC(_matchingDevices));
+    amxo_resolver_ftab_add(bus_parser, "notify", AMXO_FUNC(_notify));
+    amxo_resolver_ftab_add(bus_parser, "setFunction", AMXO_FUNC(_setFunction));
+    amxo_resolver_ftab_add(bus_parser, "removeFunction", AMXO_FUNC(_removeFunction));
+    amxo_resolver_ftab_add(bus_parser, "isImplemented", AMXO_FUNC(_isImplemented));
+    amxo_resolver_ftab_add(bus_parser, "csiFinished", AMXO_FUNC(_csiFinished));
+
+    amxut_dm_load_odl("../common/mock_gmap.odl");
+
+    amxut_bus_handle_events();
 }
 
-void test_init_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser) {
-    amxb_bus_ctx_t* bus_ctx = NULL;
-    amxd_object_t* root_obj = NULL;
-
-    assert_int_equal(amxd_dm_init(dm), amxd_status_ok);
-    dummy_dm = dm;
-    assert_int_equal(amxo_parser_init(parser), 0);
-
-    test_register_dummy_be();
-    test_init_dummy_fn_resolvers(parser);
-
-    root_obj = amxd_dm_get_root(dm);
-    assert_non_null(root_obj);
-
-    assert_int_equal(amxo_parser_parse_file(parser, odl_mock_gmap, root_obj), 0);
-
-    // Create dummy/fake bus connections
-    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    assert_int_equal(amxo_connection_add(parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx), 0);
-    // Register data model
-    assert_int_equal(amxb_register(bus_ctx, dm), 0);
+void mock_clean_gmap(void) {
+    gmap_bus_dm = NULL;
 }
-
-void test_clean_dummy_dm(amxd_dm_t* dm, amxo_parser_t* parser) {
-    amxo_parser_clean(parser);
-    amxd_dm_clean(dm);
-    test_unregister_dummy_be();
-    dummy_dm = NULL;
-}
-
-

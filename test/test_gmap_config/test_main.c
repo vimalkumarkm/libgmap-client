@@ -67,5 +67,5 @@ int main(void) {
         cmocka_unit_test(test_gmap_config_save),
         cmocka_unit_test(test_gmap_config_load),
     };
-    return cmocka_run_group_tests(tests, test_gmap_setup, NULL);
+    return cmocka_run_group_tests(tests, test_gmap_setup, test_gmap_teardown);
 }

@@ -54,8 +54,6 @@
 
 #include "test_gmap_devices.h"
 
-static amxb_bus_ctx_t dummy;
-
 void test_gmap_create_device(UNUSED void** state) {
 
     amxc_var_t values;
@@ -64,7 +62,7 @@ void test_gmap_create_device(UNUSED void** state) {
 
     amxc_var_add_key(cstring_t, &values, "testval", "test");
 
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 2);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices", 2);
     expect_string_count(__wrap_amxb_call, method, "createDevice", 2);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
@@ -82,7 +80,7 @@ void test_gmap_create_device(UNUSED void** state) {
 }
 
 void test_gmap_destroy_device(UNUSED void** state) {
-    expect_memory_count(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t), 2);
+    expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices", 2);
     expect_string_count(__wrap_amxb_call, method, "destroyDevice", 2);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
@@ -95,7 +93,7 @@ void test_gmap_destroy_device(UNUSED void** state) {
 }
 
 static void s_expect_createDeviceOrGetKey(const char* mac, bool already_exists, amxc_var_t* out_params, test_amxb_call_mockdata_t* mock_data) {
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -112,7 +110,7 @@ static void s_expect_createDeviceOrGetKey(const char* mac, bool already_exists, 
 }
 
 static void s_expect_fail_createDeviceOrGetKey() {
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "createDeviceOrGetKey");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -122,7 +120,7 @@ static void s_expect_fail_createDeviceOrGetKey() {
 }
 
 static void s_expect_setTag(test_amxb_call_mockdata_t* mock_data, const char* path, const char* tags) {
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, path);
     expect_string(__wrap_amxb_call, method, "setTag");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -268,7 +266,7 @@ void test_gmap_createIfActive__success_exists_inactive(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT device is successfully found
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -308,7 +306,7 @@ void test_gmap_createIfActive__success_nonexists_inactive(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT device is successfully not found
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -397,7 +395,7 @@ void test_gmap_createIfActive__failure_exists_inactive(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT device lookup is attempted but the operation itself failed
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -427,7 +425,7 @@ void test_gmap_createIfActive__failure_nonexists_inactive(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT device lookup is attempted but the operation itself failed
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
