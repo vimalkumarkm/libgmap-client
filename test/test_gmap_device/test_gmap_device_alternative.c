@@ -57,37 +57,59 @@
 
 
 void test_gmap_set_alternative(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
 
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "setAlternative", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "alternative", "myAlternative");
+    test_gmap_expect_amxb_call_args(&expected_args);
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_setAlternative("myDevice", "myAlternative"));
 
+    amxc_var_clean(&expected_args);
 }
 
 
 void test_gmap_remove_alternative(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "removeAlternative", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "alternative", "myAlt");
+    test_gmap_expect_amxb_call_args(&expected_args);
+
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_removeAlternative("myDevice", "myAlt"));
 
+    amxc_var_clean(&expected_args);
 }
 
 
 void test_gmap_is_alternative(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 1);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 1);
     expect_string_count(__wrap_amxb_call, method, "isAlternative", 1);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 1);
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "alternative", "myAlt");
+    test_gmap_expect_amxb_call_args(&expected_args);
+
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_isAlternative("myDevice", "myAlt"));
 
+    amxc_var_clean(&expected_args);
 }
