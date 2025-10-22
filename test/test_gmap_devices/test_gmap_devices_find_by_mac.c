@@ -54,8 +54,6 @@
 
 #include "test_gmap_devices.h"
 
-static amxb_bus_ctx_t dummy;
-
 void test_gmap_findByMac__success(UNUSED void** state) {
     test_amxb_call_mockdata_t mock_data = {0};
     char* key = NULL;
@@ -63,7 +61,7 @@ void test_gmap_findByMac__success(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to happen with correct parameters, reporting key was found
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -92,7 +90,7 @@ void test_gmap_findByMac__not_found(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to happen with correct parameters, reporting key was not found
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -113,7 +111,7 @@ void test_gmap_findByMac__failure(UNUSED void** state) {
     char* key = NULL;
 
     // GIVEN gmap-client, and a bus that will return failure on call
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "findByMac");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());

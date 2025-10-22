@@ -68,35 +68,34 @@
 #include <amxd/amxd_transaction.h>
 #include <amxb/amxb.h>
 
-#include "mock.h"
+#include "../common/mock.h"
 #include "test_gmap_config_event.h"
 #include "gmap/gmap.h"
 
 #define GMAP_EVENT_GL "global"
 #define GMAP_EVENT_LO "local"
 
-static amxd_dm_t dm;
-static amxo_parser_t parser;
-static amxb_bus_ctx_t* bus_ctx;
 static unsigned int event_rcvd_cb1;
 static unsigned int event_rcvd_cb2;
 static unsigned int event_rcvd_cb3;
 
-int test_gmap_setup(UNUSED void** state) {
-    printf("test setup\n");
-    test_init_dummy_dm(&dm, &parser);
-    bus_ctx = amxb_be_who_has("Devices");
-    gmap_client_init(bus_ctx);
+int test_gmap_setup(void** state) {
+    amxut_bus_setup(state);
+    mock_init_gmap();
+
+    gmap_client_init(amxut_bus_ctx());
+
     event_rcvd_cb1 = 0;
     event_rcvd_cb2 = 0;
     event_rcvd_cb3 = 0;
-    handle_events();
-    return 0;
+
+    return amxd_status_ok;
 }
 
-int test_gmap_teardown(UNUSED void** state) {
-    test_clean_dummy_dm(&dm, &parser);
-    return 0;
+int test_gmap_teardown(void** state) {
+    mock_clean_gmap();
+
+    return amxut_bus_teardown(state);
 }
 
 static void event_cb1(const char* module, const amxc_var_t* params) {
@@ -141,7 +140,7 @@ void test_gmap_config_event_handler(UNUSED void** state) {
     res = gmap_config_event_addHandler(GMAP_EVENT_GL, event_cb1);
     assert_true(res);
 
-    handle_events();
+    amxut_bus_handle_events();
 
     /*already exist, returns true */
     res = gmap_config_event_addHandler(GMAP_EVENT_GL, event_cb1);
@@ -152,8 +151,8 @@ void test_gmap_config_event_handler(UNUSED void** state) {
 
     amxd_trans_select_pathf(&trans, "Devices.Config.global.");
     amxd_trans_set_param(&trans, "test_param", &event_data1);
-    amxd_trans_apply(&trans, &dm);
-    handle_events();
+    amxd_trans_apply(&trans, amxut_bus_dm());
+    amxut_bus_handle_events();
     amxd_trans_clean(&trans);
 
     assert_int_equal(event_rcvd_cb1, 1);
@@ -183,8 +182,8 @@ void test_gmap_config_event_handler_extra_module(UNUSED void** state) {
     // Check that nothing happens when no new handler is added yet
     amxd_trans_select_pathf(&trans, "Devices.Config.local.");
     amxd_trans_set_param(&trans, "test_param", &event_data1);
-    amxd_trans_apply(&trans, &dm);
-    handle_events();
+    amxd_trans_apply(&trans, amxut_bus_dm());
+    amxut_bus_handle_events();
     amxd_trans_clean(&trans);
 
     assert_int_equal(event_rcvd_cb1, 0);
@@ -193,13 +192,13 @@ void test_gmap_config_event_handler_extra_module(UNUSED void** state) {
 
     // Add an extra handler with an other module value
     res = gmap_config_event_addHandler(GMAP_EVENT_LO, event_cb3);
-    handle_events();
+    amxut_bus_handle_events();
     assert_true(res);
 
     amxd_trans_select_pathf(&trans, "Devices.Config.local.");
     amxd_trans_set_param(&trans, "test_param", &event_data3);
-    amxd_trans_apply(&trans, &dm);
-    handle_events();
+    amxd_trans_apply(&trans, amxut_bus_dm());
+    amxut_bus_handle_events();
     amxd_trans_clean(&trans);
 
     assert_int_equal(event_rcvd_cb1, 0);
@@ -220,5 +219,5 @@ void test_gmap_config_remove_event_handlers(UNUSED void** state) {
     assert_true(res);
     res = gmap_config_event_removeHandler(GMAP_EVENT_GL, event_cb1);
     assert_true(res);
-    handle_events();
+    amxut_bus_handle_events();
 }

@@ -71,8 +71,6 @@
 
 #define UNUSED __attribute__((unused))
 
-amxb_bus_ctx_t* test_gmap_get_bus_ctx(void);
-
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      const char* object,
                      const char* method,
@@ -81,6 +79,7 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      int timeout);
 
 int test_gmap_setup(void** state);
+int test_gmap_teardown(void** state);
 
 void test_gmap_config_create(UNUSED void** state);
 void test_gmap_config_set(UNUSED void** state);

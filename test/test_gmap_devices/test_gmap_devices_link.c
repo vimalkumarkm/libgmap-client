@@ -55,8 +55,6 @@
 #include "test_gmap_devices.h"
 
 
-static amxb_bus_ctx_t dummy;
-
 void test_gmap_linkAdd__normalcase(UNUSED void** state) {
     amxc_var_t args;
     test_amxb_call_mockdata_t mock_data = {0};
@@ -66,7 +64,7 @@ void test_gmap_linkAdd__normalcase(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to happen
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkAdd");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -104,7 +102,7 @@ void test_gmap_linkAdd__no_type(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to happen
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkAdd");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -136,7 +134,7 @@ void test_gmap_linkAdd__call_fail(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to fail
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkAdd");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -163,7 +161,7 @@ void test_gmap_linkReplace__normalcase(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to happen
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkReplace");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -201,7 +199,7 @@ void test_gmap_linkReplace__no_type(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to happen
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkReplace");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -233,7 +231,7 @@ void test_gmap_linkReplace__call_fail(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to fail
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkReplace");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -260,7 +258,7 @@ void test_gmap_linkRemove__normalcase(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to happen
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkRemove");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
@@ -297,7 +295,7 @@ void test_gmap_linkRemove__call_fail(UNUSED void** state) {
     // GIVEN gmap-client
 
     // EXPECT bus call to fail
-    expect_memory(__wrap_amxb_call, bus_ctx, &dummy, sizeof(amxb_bus_ctx_t));
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
     expect_string(__wrap_amxb_call, object, "Devices");
     expect_string(__wrap_amxb_call, method, "linkRemove");
     expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
