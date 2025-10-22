@@ -67,10 +67,12 @@
 #include <gmap/gmap.h>
 #include <gmap/gmap_devices.h>
 
+#include <amxut/amxut_verify.h>
+
 #include "test_gmap_device.h"
 
 
-static amxc_var_t* amxb_call_expected_args = NULL;
+static int amxb_call_expected_args = 0;
 
 int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      const char* object,
@@ -78,20 +80,16 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
                      amxc_var_t* args,
                      amxc_var_t* ret,
                      int timeout) {
-    amxc_var_t* expected_args = amxb_call_expected_args;
-    int args_check = -1;
-    amxb_call_expected_args = NULL;
-
     check_expected_ptr(bus_ctx);
     check_expected_ptr(object);
     check_expected_ptr(method);
     check_expected(timeout);
 
     assert_int_equal(amxc_var_type_of(args), AMXC_VAR_ID_HTABLE);
-    if(expected_args != NULL) {
+    if(amxb_call_expected_args > 0) {
+        --amxb_call_expected_args;
         function_called();
-        assert_true(0 == amxc_var_compare(args, expected_args, &args_check));
-        assert_int_equal(args_check, 0);
+        check_expected_ptr(args);
     }
 
     amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
@@ -100,12 +98,24 @@ int __wrap_amxb_call(amxb_bus_ctx_t* const bus_ctx,
     return (int) mock();
 }
 
-void test_gmap_expect_amxb_call_args(amxc_var_t* args) {
-    assert_null(amxb_call_expected_args);
+void _test_gmap_expect_amxb_call_args(amxc_var_t* args,
+                                      const char* file,
+                                      int line) {
+    amxc_var_t* args_cpy = NULL;
+
     assert_non_null(args);
 
-    amxb_call_expected_args = args;
-    expect_function_call(__wrap_amxb_call);
+    amxc_var_new(&args_cpy);
+    assert_non_null(args_cpy);
+    amxc_var_copy(args_cpy, args);
+
+    _expect_function_call("__wrap_amxb_call", file, line, 1);
+    _expect_check("__wrap_amxb_call", "args",
+                  file, line,
+                  amxut_verify_variant_equal_check,
+                  cast_ptr_to_largest_integral_type(args_cpy),
+                  NULL, 1);
+    ++amxb_call_expected_args;
 }
 
 int test_gmap_setup(void** state) {
@@ -113,6 +123,8 @@ int test_gmap_setup(void** state) {
     mock_init_gmap();
 
     gmap_client_init(amxut_bus_ctx());
+
+    amxb_call_expected_args = 0;
 
     return amxd_status_ok;
 }

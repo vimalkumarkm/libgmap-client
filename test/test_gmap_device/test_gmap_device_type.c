@@ -56,10 +56,19 @@
 #include "test_gmap_device.h"
 
 void test_gmap_set_type(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 2);
     expect_string_count(__wrap_amxb_call, method, "setType", 2);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
+
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "type", "myType");
+    amxc_var_add_key(cstring_t, &expected_args, "source", "mySource");
+    test_gmap_expect_amxb_call_args(&expected_args);
+    test_gmap_expect_amxb_call_args(&expected_args);
 
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_setType("myDevice", "myType", "mySource"));
@@ -71,4 +80,6 @@ void test_gmap_set_type(UNUSED void** state) {
     assert_false(gmap_device_setType(NULL, "myType", "mySource"));
     assert_false(gmap_device_setType("myDevice", "", "mySource"));
     assert_false(gmap_device_setType("myDevice", NULL, "mySource"));
+
+    amxc_var_clean(&expected_args);
 }

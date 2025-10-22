@@ -57,22 +57,36 @@
 
 
 void test_gmap_isLinkedTo(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 2);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 2);
     expect_string_count(__wrap_amxb_call, method, "isLinkedTo", 2);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 2);
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "device", "TargetDevice");
+    amxc_var_add_key(cstring_t, &expected_args, "traverse", "down");
+    test_gmap_expect_amxb_call_args(&expected_args);
 
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_isLinkedTo("myDevice", "TargetDevice", gmap_traverse_down));
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &expected_args, "device", "TargetDevice");
+    amxc_var_add_key(cstring_t, &expected_args, "traverse", "one_down_exclusive");
+    test_gmap_expect_amxb_call_args(&expected_args);
+
     will_return(__wrap_amxb_call, 1);
-    assert_false(gmap_device_isLinkedTo("myDevice", "TargetDevice", gmap_traverse_down));
+    assert_false(gmap_device_isLinkedTo("myDevice", "TargetDevice", gmap_traverse_one_down_exclusive));
 
     assert_false(gmap_device_isLinkedTo("", "TargetDevice", gmap_traverse_down));
     assert_false(gmap_device_isLinkedTo(NULL, "TargetDevice", gmap_traverse_down));
     assert_false(gmap_device_isLinkedTo("myDevice", "", gmap_traverse_down));
     assert_false(gmap_device_isLinkedTo("myDevice", NULL, gmap_traverse_down));
+
+    amxc_var_clean(&expected_args);
 }
 
 

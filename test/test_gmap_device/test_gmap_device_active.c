@@ -57,16 +57,37 @@
 
 
 void test_gmap_set_active(UNUSED void** state) {
+    amxc_var_t expected_args;
+    amxc_var_init(&expected_args);
+
     expect_memory_count(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t), 3);
     expect_string_count(__wrap_amxb_call, object, "Devices.Device.myDevice", 3);
     expect_string_count(__wrap_amxb_call, method, "setActive", 3);
     expect_value_count(__wrap_amxb_call, timeout, gmap_get_timeout(), 3);
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &expected_args, "active", true);
+    amxc_var_add_key(uint32_t, &expected_args, "priority", 42);
+    amxc_var_add_key(cstring_t, &expected_args, "source", "mysource");
+    test_gmap_expect_amxb_call_args(&expected_args);
+
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_setActive("myDevice", true, "mysource", 42));
 
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &expected_args, "active", false);
+    amxc_var_add_key(uint32_t, &expected_args, "priority", 100);
+    amxc_var_add_key(cstring_t, &expected_args, "source", "othersource");
+    test_gmap_expect_amxb_call_args(&expected_args);
+
     will_return(__wrap_amxb_call, 0);
     assert_true(gmap_device_setActive("myDevice", false, "othersource", 100));
+
+    amxc_var_set_type(&expected_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, &expected_args, "active", true);
+    amxc_var_add_key(uint32_t, &expected_args, "priority", 100);
+    amxc_var_add_key(cstring_t, &expected_args, "source", "src");
+    test_gmap_expect_amxb_call_args(&expected_args);
 
     will_return(__wrap_amxb_call, 1);
     assert_false(gmap_device_setActive("myDevice", true, "src", 100));
@@ -75,4 +96,6 @@ void test_gmap_set_active(UNUSED void** state) {
     assert_false(gmap_device_setActive(NULL, true, "src", 100));
     assert_false(gmap_device_setActive("mydevice", true, NULL, 100));
     assert_false(gmap_device_setActive("myDevice", true, "", 100));
+
+    amxc_var_clean(&expected_args);
 }
