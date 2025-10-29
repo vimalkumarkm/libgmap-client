@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.0 - 2025-10-29(10:05:52 +0000)
+
+### Other
+
+- - [gmap-server] Centrally manage AssociatedDevice parameter
+
 ## Release v2.2.1 - 2025-10-10(07:17:00 +0000)
 
 ### Other
