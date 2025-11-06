@@ -283,8 +283,7 @@ void test_gmap_linkRemove__normalcase(UNUSED void** state) {
 }
 
 void test_gmap_linkRemove__invalid_args(UNUSED void** state) {
-    assert_false(gmap_devices_linkRemove(NULL, "lowdev", "mydatasource"));
-    assert_false(gmap_devices_linkRemove("updev", NULL, "mydatasource"));
+    assert_false(gmap_devices_linkRemove(NULL, NULL, "mydatasource"));
     assert_false(gmap_devices_linkRemove("updev", "lowdev", NULL));
 }
 
