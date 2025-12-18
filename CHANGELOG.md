@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release sah-next-4.1_v0.1.0 - 2025-12-18(15:41:18 +0000)
+
+### Other
+
+- libgmap-client gmap_delete_instance deletes doubly-indexed path
+- - [gmap-server] Centrally manage AssociatedDevice parameter
+
 ## Release v2.1.5 - 2024-12-18(16:24:33 +0000)
 
 ### Other
