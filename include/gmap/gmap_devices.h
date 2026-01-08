@@ -144,13 +144,7 @@ bool gmap_devices_block(const char* key);
 bool gmap_devices_unblock(const char* key);
 bool gmap_devices_isBlocked(const char* key);
 
-/**
- * @param priority Reserved parameter for potential future use.
- */
 bool gmap_devices_linkAdd(const char* upper, const char* lower, const char* type, const char* datasource, uint32_t priority);
-/**
- * @param priority Reserved parameter for potential future use.
- */
 bool gmap_devices_linkReplace(const char* upper, const char* lower, const char* type, const char* datasource, uint32_t priority);
 bool gmap_devices_linkRemove(const char* upper, const char* lower, const char* datasource);
 
