@@ -83,14 +83,18 @@ void test_gmap_linkAdd__normalcase(UNUSED void** state) {
     assert_string_equal(GETP_CHAR(&args, "lower_device"), "lowdev");
     assert_string_equal(GETP_CHAR(&args, "type"), "mytype");
     assert_string_equal(GETP_CHAR(&args, "datasource"), "mydatasource");
+    assert_int_equal(GET_UINT32(&args, "priority"), 123u);
 
     amxc_var_clean(&args);
 }
 
 void test_gmap_linkAdd__invalid_args(UNUSED void** state) {
     assert_false(gmap_devices_linkAdd(NULL, "lowdev", "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkAdd("", "lowdev", "mytype", "mydatasource", 123));
     assert_false(gmap_devices_linkAdd("updev", NULL, "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkAdd("updev", "", "mytype", "mydatasource", 123));
     assert_false(gmap_devices_linkAdd("updev", "lowdev", "mytype", NULL, 123));
+    assert_false(gmap_devices_linkAdd("updev", "lowdev", "mytype", "", 123));
 }
 
 void test_gmap_linkAdd__no_type(UNUSED void** state) {
@@ -113,14 +117,48 @@ void test_gmap_linkAdd__no_type(UNUSED void** state) {
     will_return(__wrap_amxb_call, &mock_data);
 
     // WHEN calling gmap_devices_linkAdd without passing type
-    ok = gmap_devices_linkAdd("updev", "lowdev", NULL, "mydatasource", 0);
+    ok = gmap_devices_linkAdd("updev", "lowdev", NULL, "mydatasource", 21);
 
     // THEN the RPC function got called with correct arguments
     assert_true(ok);
     assert_string_equal(GETP_CHAR(&args, "upper_device"), "updev");
     assert_string_equal(GETP_CHAR(&args, "lower_device"), "lowdev");
-    assert_null(GETP_CHAR(&args, "type"));
+    assert_null(GET_ARG(&args, "type"));
     assert_string_equal(GETP_CHAR(&args, "datasource"), "mydatasource");
+    assert_int_equal(GET_UINT32(&args, "priority"), 21u);
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkAdd__no_priority(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkAdd");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .arguments_received = &args,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkAdd without passing type
+    ok = gmap_devices_linkAdd("updev", "lowdev", "mytype", "mydatasource", 0);
+
+    // THEN the RPC function got called with correct arguments
+    assert_true(ok);
+    assert_string_equal(GETP_CHAR(&args, "upper_device"), "updev");
+    assert_string_equal(GETP_CHAR(&args, "lower_device"), "lowdev");
+    assert_string_equal(GETP_CHAR(&args, "type"), "mytype");
+    assert_string_equal(GETP_CHAR(&args, "datasource"), "mydatasource");
+    assert_null(GET_ARG(&args, "priority"));
 
     amxc_var_clean(&args);
 }
@@ -180,14 +218,18 @@ void test_gmap_linkReplace__normalcase(UNUSED void** state) {
     assert_string_equal(GETP_CHAR(&args, "lower_device"), "lowdev");
     assert_string_equal(GETP_CHAR(&args, "type"), "mytype");
     assert_string_equal(GETP_CHAR(&args, "datasource"), "mydatasource");
+    assert_int_equal(GET_UINT32(&args, "priority"), 512u);
 
     amxc_var_clean(&args);
 }
 
 void test_gmap_linkReplace__invalid_args(UNUSED void** state) {
     assert_false(gmap_devices_linkReplace(NULL, "lowdev", "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkReplace("", "lowdev", "mytype", "mydatasource", 123));
     assert_false(gmap_devices_linkReplace("updev", NULL, "mytype", "mydatasource", 123));
+    assert_false(gmap_devices_linkReplace("updev", "", "mytype", "mydatasource", 123));
     assert_false(gmap_devices_linkReplace("updev", "lowdev", "mytype", NULL, 123));
+    assert_false(gmap_devices_linkReplace("updev", "lowdev", "mytype", "", 123));
 }
 
 void test_gmap_linkReplace__no_type(UNUSED void** state) {
@@ -218,6 +260,40 @@ void test_gmap_linkReplace__no_type(UNUSED void** state) {
     assert_string_equal(GETP_CHAR(&args, "lower_device"), "lanbridge");
     assert_null(GETP_CHAR(&args, "type"));
     assert_string_equal(GETP_CHAR(&args, "datasource"), "self");
+    assert_int_equal(GET_UINT32(&args, "priority"), 654u);
+
+    amxc_var_clean(&args);
+}
+
+void test_gmap_linkReplace__no_priority(UNUSED void** state) {
+    amxc_var_t args;
+    test_amxb_call_mockdata_t mock_data = {0};
+    amxc_var_init(&args);
+    bool ok = false;
+
+    // GIVEN gmap-client
+
+    // EXPECT bus call to happen
+    expect_memory(__wrap_amxb_call, bus_ctx, amxut_bus_ctx(), sizeof(amxb_bus_ctx_t));
+    expect_string(__wrap_amxb_call, object, "Devices");
+    expect_string(__wrap_amxb_call, method, "linkReplace");
+    expect_value(__wrap_amxb_call, timeout, gmap_get_timeout());
+    mock_data = (test_amxb_call_mockdata_t) {
+        .c_retval = AMXB_STATUS_OK,
+        .arguments_received = &args,
+    };
+    will_return(__wrap_amxb_call, &mock_data);
+
+    // WHEN calling gmap_devices_linkReplace without passing type
+    ok = gmap_devices_linkReplace("hgw", "lanbridge", "sometype", "self", 0);
+
+    // THEN the RPC function got called with correct arguments
+    assert_true(ok);
+    assert_string_equal(GETP_CHAR(&args, "upper_device"), "hgw");
+    assert_string_equal(GETP_CHAR(&args, "lower_device"), "lanbridge");
+    assert_string_equal(GETP_CHAR(&args, "type"), "sometype");
+    assert_string_equal(GETP_CHAR(&args, "datasource"), "self");
+    assert_null(GET_ARG(&args, "priority"));
 
     amxc_var_clean(&args);
 }
@@ -282,8 +358,11 @@ void test_gmap_linkRemove__normalcase(UNUSED void** state) {
 
 void test_gmap_linkRemove__invalid_args(UNUSED void** state) {
     assert_false(gmap_devices_linkRemove(NULL, "lowdev", "mydatasource"));
+    assert_false(gmap_devices_linkRemove("", "lowdev", "mydatasource"));
     assert_false(gmap_devices_linkRemove("updev", NULL, "mydatasource"));
+    assert_false(gmap_devices_linkRemove("updev", "", "mydatasource"));
     assert_false(gmap_devices_linkRemove("updev", "lowdev", NULL));
+    assert_false(gmap_devices_linkRemove("updev", "lowdev", ""));
 }
 
 void test_gmap_linkRemove__call_fail(UNUSED void** state) {

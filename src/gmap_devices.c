@@ -516,7 +516,7 @@ exit:
 
 }
 
-bool gmap_devices_linkAdd(const char* upper, const char* lower, const char* type, const char* datasource, UNUSED uint32_t priority) {
+bool gmap_devices_linkAdd(const char* upper, const char* lower, const char* type, const char* datasource, uint32_t priority) {
     bool retval = false;
     amxc_var_t args;
     amxc_var_init(&args);
@@ -530,6 +530,9 @@ bool gmap_devices_linkAdd(const char* upper, const char* lower, const char* type
     if(type != NULL) {
         amxc_var_add_key(cstring_t, &args, "type", type);
     }
+    if(priority != 0u) {
+        amxc_var_add_key(uint32_t, &args, "priority", priority);
+    }
     amxc_var_add_key(cstring_t, &args, "datasource", datasource);
 
     retval = s_call_boolret("linkAdd", &args);
@@ -540,7 +543,7 @@ exit:
     return retval;
 }
 
-bool gmap_devices_linkReplace(const char* upper, const char* lower, const char* type, const char* datasource, UNUSED uint32_t priority) {
+bool gmap_devices_linkReplace(const char* upper, const char* lower, const char* type, const char* datasource, uint32_t priority) {
     bool retval = false;
     amxc_var_t args;
     amxc_var_init(&args);
@@ -553,6 +556,9 @@ bool gmap_devices_linkReplace(const char* upper, const char* lower, const char* 
     amxc_var_add_key(cstring_t, &args, "lower_device", lower);
     if(type != NULL) {
         amxc_var_add_key(cstring_t, &args, "type", type);
+    }
+    if(priority != 0u) {
+        amxc_var_add_key(uint32_t, &args, "priority", priority);
     }
     amxc_var_add_key(cstring_t, &args, "datasource", datasource);
 
