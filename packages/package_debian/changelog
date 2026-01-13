@@ -1,3 +1,9 @@
+libgmap-client (0.2.0) unstable; urgency=medium
+
+  * - [gMap] Add priority parameter in the create link API.
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 13 Jan 2026 07:51:21 +0000
+
 libgmap-client (0.1.0) unstable; urgency=medium
 
   * libgmap-client gmap_delete_instance deletes doubly-indexed path

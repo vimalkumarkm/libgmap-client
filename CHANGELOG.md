@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release sah-next-4.1_v0.2.0 - 2026-01-13(07:51:20 +0000)
+
+### Other
+
+- - [gMap] Add priority parameter in the create link API.
+
 ## Release sah-next-4.1_v0.1.0 - 2025-12-18(15:41:18 +0000)
 
 ### Other
