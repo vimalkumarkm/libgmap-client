@@ -1,3 +1,5 @@
+libgmap-client (0.2.1) unstable; urgency=medium
+
 libgmap-client (2.1.5) unstable; urgency=medium
 
   * Relax double init check for tests
