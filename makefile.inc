@@ -1,3 +1,5 @@
+# WARNING: Automatically generated file using BAF (Build system Agnostic File) tooling
+# WARNING: You should contribute changes to https://gitlab.com/prpl-foundation/components/gmap/libraries/libgmap-client/-/blob/main/baf.yml instead
 # check pre-requisites
 EXECUTABLES = install strip ln tar $(firstword $(CC)) $(firstword $(AR)) mkdir git echo cat
 K := $(foreach exec,$(EXECUTABLES),\
@@ -12,6 +14,7 @@ MKDIR = $(shell which mkdir)
 GIT = $(shell which git)
 ECHO = $(shell which echo)
 CAT = $(shell which cat)
+PKG_CONFIG = $(shell which pkg-config)
 
 # the current version
 RAW_VERSION ?= $(if $(shell git describe --tags 2> /dev/null),$(shell git describe --tags),v0.0.0)
@@ -30,9 +33,6 @@ CC_NAME = $(word $(words $(CC_PARTS)),$(CC_PARTS))
 
 # Target
 COMPONENT = libgmap-client
-ifeq ($(CONFIG_GATEWAY)$(CONFIG_ACCESSPOINT),)
-CONFIG_GATEWAY=y
-endif
 
 # install directories
 PREFIX ?= /usr/
